@@ -2,6 +2,8 @@
 
 This describes the file layout atemAPNOE reads, as observed on a **ResMed Stellar 150** (format generation `22_STELLAR_150V4`). It is reverse-engineered, incomplete and not endorsed by ResMed. Other device families (AirSense 10/11, AirCurve, Lumis, Astral) use related but different layouts. All examples below are generic or come from the synthetic `demo-data/`.
 
+> The complete, standalone format reference (byte layouts, all STR channels, `.tgt` key mappings, time model, sentinels, self-tests, privacy map, errata) is [RESMED_STELLAR150_FORMAT_REFERENCE.md](RESMED_STELLAR150_FORMAT_REFERENCE.md). This file keeps the short overview and atemAPNOE's own archive formats.
+
 ## Folder layout
 
 ```

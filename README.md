@@ -121,7 +121,7 @@ German and English UI, switchable at any time; exports follow the UI language (O
 ## Supported data and limitations
 
 - Tested with: **ResMed Stellar 150 only** (format `22_STELLAR_150V4`). Other ResMed devices use related formats and may partly work – untested.
-- Reads `STR.edf`, `SCH/SEV/AEV.edf`, `DATALOG/*/{BRF,BRP,EVE,BBB,SAD}.edf`, `Identification.tgt`, `SETTINGS/*.tgt` and `ERRORLOG/`. See [docs/FORMAT.md](docs/FORMAT.md).
+- Reads `STR.edf`, `SCH/SEV/AEV.edf`, `DATALOG/*/{BRF,BRP,EVE,BBB,SAD}.edf`, `Identification.tgt`, `SETTINGS/*.tgt` and `ERRORLOG/`. See [docs/FORMAT.md](docs/FORMAT.md) and the full [format reference](docs/RESMED_STELLAR150_FORMAT_REFERENCE.md) (usable independently of atemAPNOE).
 - The Stellar 150 does not classify apnoeas as obstructive/central; they appear as “apnoea (unclassified)”.
 - Detailed charts exist only for nights still present in `DATALOG`.
 - The device stores no time zone; all times are device wall-clock time. A usage day runs from noon to noon.

@@ -4,6 +4,8 @@ Guidance for AI coding agents (Claude Code, Codex, Copilot …) working on **ate
 
 User-facing documentation is in `README.md` / `README.de.md`, `help/{de,en}.html` and `docs/FORMAT.md`. This file covers how to work on the code.
 
+**Before touching a parser, read [docs/RESMED_STELLAR150_FORMAT_REFERENCE.md](docs/RESMED_STELLAR150_FORMAT_REFERENCE.md).** It is the verified, anonymised reference for every file on the card, including the pitfalls (errata) found during the audit. New format findings go there, with how they were verified and never with real values.
+
 ## Hard rules
 
 1. **Health data and privacy come first.**

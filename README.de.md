@@ -121,7 +121,7 @@ Oberfläche auf Deutsch und Englisch, jederzeit umschaltbar; Exporte folgen der 
 ## Unterstützte Daten und Grenzen
 
 - Getestet mit: **nur ResMed Stellar 150** (Format `22_STELLAR_150V4`). Andere ResMed-Geräte nutzen verwandte Formate und funktionieren eventuell teilweise – ungetestet.
-- Liest `STR.edf`, `SCH/SEV/AEV.edf`, `DATALOG/*/{BRF,BRP,EVE,BBB,SAD}.edf`, `Identification.tgt`, `SETTINGS/*.tgt` und `ERRORLOG/`. Siehe [docs/FORMAT.md](docs/FORMAT.md) (englisch).
+- Liest `STR.edf`, `SCH/SEV/AEV.edf`, `DATALOG/*/{BRF,BRP,EVE,BBB,SAD}.edf`, `Identification.tgt`, `SETTINGS/*.tgt` und `ERRORLOG/`. Siehe [docs/FORMAT.md](docs/FORMAT.md) und die vollständige [Formatreferenz](docs/RESMED_STELLAR150_FORMAT_REFERENCE.md) (beide englisch, auch unabhängig von atemAPNOE nutzbar).
 - Das Stellar 150 unterscheidet Apnoen nicht in obstruktiv/zentral; sie erscheinen als „Apnoe (nicht klassifiziert)“.
 - Detailkurven gibt es nur für Nächte, die noch in `DATALOG` liegen.
 - Das Gerät speichert keine Zeitzone; alle Zeiten sind Gerätezeit. Ein Nutzungstag läuft von 12 bis 12 Uhr.

@@ -7,6 +7,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) · Versioning: 
 
 ### Added
 - `AGENTS.md` with guidelines for AI coding agents (privacy rules, layout, conventions, checklist).
+- `docs/RESMED_STELLAR150_FORMAT_REFERENCE.md`: standalone, anonymised reference of the Stellar 150 SD card format (consolidated from the initial analysis and the audit, including errata and open questions).
 
 ## [0.2.0] – 2026-12-05
 
