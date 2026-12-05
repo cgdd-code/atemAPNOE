@@ -1,0 +1,27 @@
+/* SPDX-License-Identifier: Unlicense
+ * Druck-/PDF-Layout (Browser-Druckdialog → "Als PDF sichern").
+ * Vor dem Drucken schaltet app.js auf das helle Theme und baut die Charts neu auf (beforeprint).
+ */
+@media print {
+  @page { size: A4 portrait; margin: 14mm 12mm; }
+  :root { --page: #fff; --surface: #fff; }
+  body { background: #fff; color: #000; font-size: 11pt; }
+  .app-header, .sidebar, .skip-link, .tabs, .toolbar, .navigator, .hint, .subtabs,
+  .overview-controls, .tooltip, .progress, .drop-overlay, dialog, .no-print, .table-foot button { display: none !important; }
+  .app-body { display: block; }
+  main { padding: 0; }
+  .print-only { display: block; }
+  .print-header { border-bottom: 2px solid #000; margin-bottom: 8mm; padding-bottom: 3mm; }
+  .print-header h1 { font-size: 18pt; margin: 0 0 2mm; }
+  .print-header p { margin: 0; font-size: 10pt; }
+  .kpis { grid-template-columns: repeat(4, 1fr); }
+  .kpi { border: 1px solid #999; break-inside: avoid; }
+  .chart-card { border: 0; padding: 0; break-inside: avoid; page-break-inside: avoid; margin-bottom: 4mm; }
+  .chart-card .u-legend { color: #333; }
+  .table-wrap { max-height: none; overflow: visible; border: 0; }
+  table.data th { position: static; background: #eee; }
+  table.data tr { break-inside: avoid; }
+  a { color: inherit; text-decoration: none; }
+  /* Herkunftsangabe auf jedem Ausdruck */
+  .print-sig { position: fixed; bottom: 0; left: 0; right: 0; font-size: 8pt; color: #555; border-top: 1px solid #ccc; padding-top: 1mm; }
+}

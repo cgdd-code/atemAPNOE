@@ -1,0 +1,166 @@
+# astralAPNOE
+
+**English** · [Deutsch](README.de.md)
+
+Offline browser app to analyse and visualise the SD card data of ResMed ventilators – daily charts, long-term statistics, data tables and exports (OSCAR CSV, JSON, CSV, Markdown, PDF). One HTML file, opened by double-click: no server, no installation, no account, no network.
+
+Version **0.1.0** · [Changelog](CHANGELOG.md) · [User guide (EN)](help/en.html) · [Benutzeranleitung (DE)](help/de.html) · License: [The Unlicense](LICENSE)
+
+> [!WARNING]
+> **Vibecoded software – please read.**
+> astralAPNOE was written largely with an AI coding assistant (Claude Code) and has **not** been formally reviewed, validated or certified.
+> So far it has been **tested only with data from a single ResMed Stellar 150**. Other devices (AirSense, AirCurve, Lumis, Astral …), firmware versions or settings may produce wrong or incomplete results – silently.
+> It is **not a medical device**. Do not make or change therapy decisions based on it; talk to your doctor or equipment provider.
+
+> [!CAUTION]
+> **Health data.** Ventilator data is health data, a special category of personal data (Art. 9 GDPR). astralAPNOE processes it **only locally in your browser** and cannot open network connections. Exports, printouts and screenshots still contain health data – be careful whom you share them with. Serial number, diagnosis and body height are hidden and excluded from exports by default. **Never attach real therapy data to issues.**
+
+![Daily view](docs/screenshots/en/02-daily.png)
+
+## Contents
+
+- [Quick start](#quick-start)
+- [Features](#features)
+- [Supported data and limitations](#supported-data-and-limitations)
+- [Privacy](#privacy)
+- [Architecture](#architecture)
+- [Development and tests](#development-and-tests)
+- [Versioning](#versioning)
+- [Disclaimer](#disclaimer)
+- [License](#license)
+
+## Quick start
+
+1. Download or clone the repository.
+2. Double-click `index.html` (current Chrome, Edge, Firefox or Safari).
+3. Click **Select SD card / folder** and choose a *copy* of your ventilator's SD card – or drag the folder into the window.
+4. No data at hand? Select the bundled [`demo-data/`](demo-data) folder: 60 days of **synthetic** data with four detailed nights.
+
+The UI language (German/English) is chosen from your browser and can be switched with **DE | EN** in the header. **Help** opens the detailed user guide.
+
+## Features
+
+### Import
+
+Drop the whole card folder (with subfolders) or pick it via the button; single files work too. All files are read locally; a summary of what was found appears in the data check.
+
+![Start page](docs/screenshots/en/01-start.png)
+
+### Daily view
+
+Key figures of the night (usage, AHI, apnoeas/hypopnoeas, IPAP/EPAP, leak, minute ventilation, spontaneous triggering) and synchronised charts: events, flow, mask pressure with IPAP/EPAP, leak, tidal volume, minute/alveolar ventilation, respiratory rate, Ti/Te and – with an oximeter – SpO₂ and pulse. A navigator shows the whole night; the calendar marks used days and days with detailed data.
+
+### Zoom, pan and tooltip
+
+Drag to zoom, mouse wheel to zoom at the pointer, <kbd>Shift</kbd> + drag/wheel to pan, double-click for the whole night, fixed windows (1 min / 5 min / 1 h), keyboard control in the focused chart. The crosshair tooltip lists every channel at that moment; events can be overlaid on all charts.
+
+![Zoomed to 5 minutes with tooltip](docs/screenshots/en/03-zoom-tooltip.png)
+
+### Days with daily values only
+
+For days that exist only in the device's daily summary (`STR.edf`), usage intervals and the device's statistics are shown.
+
+![Day with daily values only](docs/screenshots/en/05-daily-values-only.png)
+
+### Dark theme
+
+Follows the operating system until you switch it; every chart colour has a tuned dark variant.
+
+![Dark theme](docs/screenshots/en/04-dark.png)
+
+### Long-term statistics
+
+Periods of 7/14/30/90 days, all, or a custom range. KPI tiles (days used, days ≥ 4 h, average usage, weighted AHI/AI, pressure and leak percentiles, ventilation) and daily trend charts with reference lines. Click a day to open it.
+
+![Long-term statistics](docs/screenshots/en/06-overview.png)
+
+### Data table and data check
+
+Sortable tables for days, sessions, events, breaths, settings (all programs side by side), settings history, device events and the error log. The **data check** verifies every file's structure and checksum (CRC32 for `.tgt`), lists import notices, cross-checks the device AHI against the individual events (self-test) and shows where personal data occurs.
+
+![Daily values table](docs/screenshots/en/07-table-days.png)
+![Data check](docs/screenshots/en/08-data-check.png)
+![Settings](docs/screenshots/en/09-settings.png)
+
+### Exports
+
+| Format | Contents |
+|---|---|
+| OSCAR `Summary.csv` / `Sessions.csv` / `Details.csv` | OSCAR-compatible columns; a trailing comment line names the generator |
+| Statistics JSON | everything machine-readable, with a `generator` object (name, version, repository, license) |
+| Statistics CSV | one row per day; first line names the generator |
+| Markdown report | readable report with header and footer naming the generator |
+| PDF report | KPI tables and the visible charts; every page footer links to the repository |
+| Print | browser print view with a footer naming the generator |
+
+**Every export names the program, its version and a link to this repository.** The export dialog chooses the period and the privacy options; serial number, diagnosis and body height are excluded unless you tick them.
+
+![Export menu](docs/screenshots/en/10-export-menu.png)
+![Export dialog](docs/screenshots/en/11-export-dialog.png)
+![PDF report, page 1](docs/screenshots/en/12-pdf-report.png)
+
+### Language, about, help
+
+German and English UI, switchable at any time; exports follow the UI language (OSCAR headers stay English for compatibility). **About** shows version, license, the vibecoding notice, the disclaimer and the health-data notice. **Help** opens the user guide in [English](help/en.html) or [German](help/de.html).
+
+![About dialog](docs/screenshots/en/13-about.png)
+
+## Supported data and limitations
+
+- Tested with: **ResMed Stellar 150 only** (format `22_STELLAR_150V4`). Other ResMed devices use related formats and may partly work – untested.
+- Reads `STR.edf`, `SCH/SEV/AEV.edf`, `DATALOG/*/{BRF,BRP,EVE,BBB,SAD}.edf`, `Identification.tgt`, `SETTINGS/*.tgt` and `ERRORLOG/`. See [docs/FORMAT.md](docs/FORMAT.md).
+- The Stellar 150 does not classify apnoeas as obstructive/central; they appear as “apnoea (unclassified)”.
+- Detailed charts exist only for nights still present in `DATALOG`.
+- The device stores no time zone; all times are device wall-clock time. A usage day runs from noon to noon.
+
+## Privacy
+
+- 100 % local: no server, no CDN, no web fonts, no analytics. A Content Security Policy (`connect-src 'none'`) blocks network access; the automated tests check that the code contains no network APIs.
+- Data stays in memory only and is gone when you close the tab. Only display preferences (language, theme, charts) are kept in `localStorage`.
+- Serial number, diagnosis and body height are masked in the UI and excluded from exports by default.
+- The demo data and all screenshots in this repository are synthetic.
+
+## Architecture
+
+Plain HTML, CSS and JavaScript – no build step, no framework, no modules (so it works from `file://`). Two vendored libraries: [uPlot](https://github.com/leeoniya/uPlot) (charts) and [jsPDF](https://github.com/parallax/jsPDF) (PDF), both MIT.
+
+```
+index.html            entry point (CSP, script order)
+js/core/              version, i18n, utilities, state bus, theme
+js/i18n/en.js         English dictionary (German text is the key)
+js/parser/            EDF/EDF+, .tgt, error log, ResMed card model
+js/analytics/         statistics, downsampling
+js/views/             daily view, overview, table, sidebar, charts
+js/exporters/         OSCAR CSV, JSON/CSV/Markdown, PDF
+help/                 user guides (de, en)
+demo-data/            synthetic sample card
+tools/                demo-data generator, screenshots, version check
+tests/                tests against the demo data
+```
+
+## Development and tests
+
+Requires Node.js ≥ 18 for the tools (not for using the app).
+
+```sh
+npm test                 # parser, statistics, exports, translations, privacy checks (demo data)
+npm run demo             # regenerate demo-data/ and tests/demo-expected.json
+npm install && npx playwright install chromium
+npm run screenshots      # regenerate docs/screenshots/{de,en}
+npm run check-version    # package.json, js/core/version.js and CHANGELOG agree
+```
+
+Open `index.html?i18n-debug` to log any UI text that lacks an English translation.
+
+## Versioning
+
+[Semantic Versioning](https://semver.org/). The version lives in `js/core/version.js` and `package.json`; changes are listed in [CHANGELOG.md](CHANGELOG.md); releases are tagged `vX.Y.Z`.
+
+## Disclaimer
+
+Not a medical device. Provided “as is”, without warranty of any kind; any liability is excluded to the extent permitted by law. See [DISCLAIMER.md](DISCLAIMER.md).
+ResMed, Stellar, AirSense, AirCurve, Lumis and Astral are trademarks of ResMed Ltd. This project is not affiliated with ResMed or with OSCAR.
+
+## License
+
+[The Unlicense](LICENSE) – public domain. Bundled third-party libraries keep their MIT licenses, see [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).

@@ -1,0 +1,28 @@
+# Changelog
+
+All notable changes to astralAPNOE are documented here.
+Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) · Versioning: [Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+## [0.1.0] – 2026-12-05
+
+First public version (private repository).
+
+### Added
+- Offline web app (`index.html`, opens via double-click from `file://`, no server, no network access).
+- Import of complete ResMed SD card folders (button and drag & drop, including subfolders) or single files.
+- Parsers for EDF/EDF+ (STR, SCH, SEV, AEV, DATALOG BRF/BRP/EVE/BBB/SAD), `.tgt` settings with CRC32 check, error log.
+- Daily view: synchronised charts (events, flow, mask pressure with IPAP/EPAP, leak, tidal volume, minute/alveolar ventilation, respiratory rate, Ti/Te), event overlay, zoom (wheel, drag, 1 min/5 min/1 h/whole night), panning, crosshair tooltip, navigator.
+- Long-term statistics with KPI cards and trends (usage, AHI/AI, pressure, leak, ventilation, tidal volume, respiratory rate).
+- Data table view (days, sessions, events, breaths, settings, settings history, device events, error log, data check incl. integrity, PII locations and AHI self-test).
+- Exports: OSCAR-compatible CSV (Summary/Sessions/Details), statistics as JSON/CSV/Markdown, PDF report (jsPDF) and print layout. Every export names program, version and repository.
+- German/English user interface (switchable, remembered), German and English user guide (`help/`).
+- Light/dark theme, keyboard operation, screen-reader labels.
+- Privacy defaults: serial number masked, diagnosis and body height hidden; exports exclude them unless explicitly requested.
+- Synthetic demo data generator (`tools/make-demo-data.js`) and bundled `demo-data/`.
+- Tests against the demo data (`npm test`).
+
+### Known limitations
+- Developed with AI assistance (vibecoding) and so far tested only with data from a single ResMed Stellar 150.
+- Apnoeas are not classified as obstructive/central in Stellar exports.

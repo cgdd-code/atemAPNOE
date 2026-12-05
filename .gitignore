@@ -1,0 +1,11 @@
+# Persönliche Rohdaten und daraus abgeleitete Analysen – NIE versionieren
+/resmed/
+/docs/0[1-5]_*.md
+/docs/audit/
+/tests/local/
+
+# Entwicklung
+node_modules/
+/out/
+*.log
+.DS_Store

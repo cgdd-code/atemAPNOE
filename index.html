@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: Unlicense · astralAPNOE – https://github.com/cgdd-code/astralAPNOE -->
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Keine externen Ressourcen: alles liegt lokal. CSP verhindert versehentliche Netzwerkzugriffe. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' file: blob: data:; script-src 'self' file:; style-src 'self' file: 'unsafe-inline'; img-src 'self' file: data: blob:; connect-src 'none'; font-src 'none'; object-src 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="generator" content="astralAPNOE">
+  <title>astralAPNOE</title>
+  <link rel="stylesheet" href="vendor/uPlot.min.css">
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/print.css">
+  <script src="js/core/theme-init.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main" data-i18n>Zum Inhalt springen</a>
+
+  <header class="app-header">
+    <div class="brand">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12h4l2-5 4 10 3-7 2 2h5"/></svg>
+      <span>astral<b>APNOE</b></span>
+    </div>
+    <div class="header-group">
+      <button class="btn primary" type="button" id="btn-folder">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 7h6l2 2h10v10H3z"/></svg>
+        <span data-i18n>SD-Karte / Ordner auswählen</span>
+      </button>
+      <button class="btn" type="button" id="btn-files" title="Einzelne Dateien auswählen" data-i18n-attr="title"><span data-i18n>Dateien …</span></button>
+      <input type="file" id="in-folder" webkitdirectory directory multiple hidden>
+      <input type="file" id="in-files" multiple hidden accept=".edf,.tgt,.crc,.txt,.EDF,.TGT,.CRC,.TXT">
+    </div>
+
+    <nav class="header-group day-nav" aria-label="Nacht-Navigation" data-i18n-attr="aria-label" id="day-nav" hidden>
+      <button class="btn icon" type="button" id="prev-day" aria-label="Vorherige Nacht (Bild auf)" data-i18n-attr="aria-label">◀</button>
+      <div class="day-label" id="day-label" aria-live="polite"></div>
+      <button class="btn icon" type="button" id="next-day" aria-label="Nächste Nacht (Bild ab)" data-i18n-attr="aria-label">▶</button>
+    </nav>
+
+    <div class="header-group" id="header-actions" hidden>
+      <div class="menu">
+        <button class="btn" type="button" id="btn-export" aria-haspopup="menu" aria-expanded="false" aria-controls="export-menu"><span data-i18n>Export</span> ▾</button>
+        <div class="menu-list" id="export-menu" role="menu" aria-label="Export" hidden>
+          <div class="menu-heading" data-i18n>OSCAR-kompatibel (CSV)</div>
+          <button role="menuitem" type="button" data-export="oscar-summary">Summary.csv<small data-i18n>Tageszusammenfassung</small></button>
+          <button role="menuitem" type="button" data-export="oscar-sessions">Sessions.csv<small data-i18n>eine Zeile je Session</small></button>
+          <button role="menuitem" type="button" data-export="oscar-details">Details.csv<small data-i18n>Ereignisse mit Zeit und Dauer</small></button>
+          <div class="menu-sep" role="separator"></div>
+          <div class="menu-heading" data-i18n>Auswertung</div>
+          <button role="menuitem" type="button" data-export="json"><span data-i18n>Statistik als JSON</span></button>
+          <button role="menuitem" type="button" data-export="csv"><span data-i18n>Statistik als CSV</span><small data-i18n>für Tabellenkalkulationen</small></button>
+          <button role="menuitem" type="button" data-export="md"><span data-i18n>Bericht als Markdown</span></button>
+          <div class="menu-sep" role="separator"></div>
+          <div class="menu-heading" data-i18n>Arzt-/Therapiebericht</div>
+          <button role="menuitem" type="button" data-export="pdf"><span data-i18n>PDF-Bericht herunterladen</span><small data-i18n>KPI-Tabellen + sichtbare Diagramme</small></button>
+          <button role="menuitem" type="button" data-export="print"><span data-i18n>Drucken / PDF über Browser</span></button>
+        </div>
+      </div>
+      <button class="btn" type="button" id="btn-pii" aria-pressed="false" title="Seriennummer, Diagnose und Körpergröße anzeigen" data-i18n-attr="title"><span data-i18n>Sensible Daten</span></button>
+    </div>
+
+    <div class="header-group">
+      <div class="lang-switch" role="group" aria-label="Sprache / Language">
+        <button class="btn small" type="button" data-lang="de" aria-pressed="false" lang="de" title="Deutsch">DE</button>
+        <button class="btn small" type="button" data-lang="en" aria-pressed="false" lang="en" title="English">EN</button>
+      </div>
+      <a class="btn" id="btn-help" data-help-link href="help/de.html" target="_blank" rel="noopener" title="Benutzeranleitung (öffnet neuen Tab)" data-i18n-attr="title"><span data-i18n>Hilfe</span></a>
+      <button class="btn" type="button" id="btn-about"><span data-i18n>Über</span></button>
+      <button class="btn icon" type="button" id="btn-theme" aria-label="Dunkles Design einschalten">☾</button>
+    </div>
+  </header>
+
+  <div class="app-body no-data" id="app-body">
+    <aside class="sidebar" id="sidebar" aria-label="Kalender, Nacht und Anzeigeoptionen" data-i18n-attr="aria-label"></aside>
+    <main id="main" tabindex="-1">
+      <div class="empty-state" id="empty-state">
+        <div class="dropzone" id="dropzone">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 16V4m0 0-4 4m4-4 4 4M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+          <h1 data-i18n>ResMed-USB-Ordner hierher ziehen oder auswählen</h1>
+          <p data-i18n>Ziehen Sie den kompletten Ordner der SD-Karte (mit STR.edf, DATALOG, SETTINGS …) in dieses Fenster. Sie können auch einzelne Dateien wählen.</p>
+          <div class="actions">
+            <button class="btn primary" type="button" id="btn-folder-2"><span data-i18n>SD-Karte / Ordner auswählen</span></button>
+            <button class="btn" type="button" id="btn-files-2"><span data-i18n>Einzelne Dateien …</span></button>
+          </div>
+          <div class="privacy-note">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/></svg>
+            <span data-i18n>Ihre Daten verlassen diesen Rechner nicht. Die Auswertung läuft vollständig im Browser.</span>
+          </div>
+        </div>
+        <div class="help-list">
+          <p><strong data-i18n>So geht's:</strong></p>
+          <ol>
+            <li data-i18n>SD-Karte des Geräts (z. B. ResMed Stellar) einlegen oder eine Kopie des Ordners bereithalten.</li>
+            <li data-i18n>Den Ordner hierher ziehen oder über „SD-Karte / Ordner auswählen“ öffnen.</li>
+            <li data-i18n>Im Kalender eine Nacht wählen. Kurven zoomen Sie per Ziehen oder Mausrad.</li>
+          </ol>
+          <p class="hint"><span data-i18n>Ohne eigene Daten ausprobieren: den mitgelieferten Ordner „demo-data“ wählen (künstliche Beispieldaten).</span>
+            <a data-help-link="#import" href="help/de.html#import" target="_blank" rel="noopener" data-i18n>Ausführliche Anleitung</a></p>
+          <p class="notice warn small-print">
+            <strong data-i18n>Hinweis:</strong>
+            <span data-i18n>KI-gestützt entwickelte Software (Vibecoding), bisher nur mit Daten eines ResMed Stellar 150 getestet. Kein Medizinprodukt, keine Haftung.</span>
+          </p>
+          <p class="hint version-line"><span data-app-version></span> · <a data-app-repo href="#" target="_blank" rel="noopener"></a> · Unlicense</p>
+        </div>
+        <div id="import-error" role="alert"></div>
+      </div>
+      <div id="workspace" hidden>
+        <div class="tabs" role="tablist" id="tabs" aria-label="Ansichten" data-i18n-attr="aria-label"></div>
+        <div id="view-host" role="tabpanel"></div>
+      </div>
+    </main>
+  </div>
+
+  <div class="print-only print-sig"><span data-app-version></span> · <a data-app-repo href="#"></a></div>
+
+  <div class="drop-overlay" id="drop-overlay" hidden data-i18n>Ordner oder Dateien loslassen zum Einlesen</div>
+  <div class="progress" id="progress" role="status" aria-live="polite" hidden>
+    <div id="progress-text"></div>
+    <div class="progress-bar"><div id="progress-bar"></div></div>
+  </div>
+  <div class="tooltip" id="tooltip" hidden></div>
+
+  <dialog id="export-dialog" aria-labelledby="export-title">
+    <form method="dialog" id="export-form">
+      <h2 id="export-title">Export</h2>
+      <p class="hint" id="export-desc"></p>
+      <fieldset id="fs-range">
+        <legend data-i18n>Zeitraum</legend>
+        <label><input type="radio" name="range" value="overview" checked> <span data-i18n>Zeitraum der Langzeit-Statistik</span> <span id="range-overview-label" class="hint"></span></label>
+        <label><input type="radio" name="range" value="all"> <span data-i18n>Alle Tage</span></label>
+        <label><input type="radio" name="range" value="day"> <span data-i18n>Nur gewählte Nacht</span></label>
+      </fieldset>
+      <fieldset id="fs-privacy">
+        <legend data-i18n>Datenschutz</legend>
+        <label><input type="checkbox" name="serial"> <span data-i18n>Seriennummer einschließen</span></label>
+        <label><input type="checkbox" name="health"> <span data-i18n>Diagnose und Körpergröße einschließen</span></label>
+        <label id="lbl-breaths"><input type="checkbox" name="breaths"> <span data-i18n>Einzelne Atemzüge einschließen (große Datei)</span></label>
+      </fieldset>
+      <p class="hint" data-i18n>Exporte enthalten Gesundheitsdaten. Geben Sie sie nur an Personen weiter, denen Sie diese Daten anvertrauen möchten.</p>
+      <div class="dialog-actions">
+        <button class="btn" value="cancel" type="submit" data-i18n>Abbrechen</button>
+        <button class="btn primary" value="ok" type="submit" id="export-ok" data-i18n>Exportieren</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="about-dialog" aria-labelledby="about-title">
+    <form method="dialog">
+      <h2 id="about-title"><span data-app-version></span></h2>
+      <p data-i18n>Offline-Analyse und Visualisierung von ResMed-SD-Karten-Exporten im Browser. Alle Daten bleiben auf diesem Rechner.</p>
+      <dl class="kv">
+        <dt data-i18n>Repository</dt><dd><a data-app-repo href="#" target="_blank" rel="noopener"></a></dd>
+        <dt data-i18n>Lizenz</dt><dd><span data-i18n>The Unlicense (gemeinfrei)</span> · <span data-i18n>Bibliotheken: uPlot, jsPDF (MIT)</span></dd>
+      </dl>
+      <div class="notice warn">
+        <p><strong data-i18n>Vibecoding-Hinweis</strong></p>
+        <p data-i18n>Dieses Programm wurde weitgehend mit KI-Unterstützung (Claude Code) erstellt und nicht formal geprüft. Getestet wurde es bisher nur mit Daten eines einzigen Geräts vom Typ ResMed Stellar 150. Andere Geräte, Firmware-Stände oder Einstellungen können zu falschen oder unvollständigen Ergebnissen führen.</p>
+      </div>
+      <div class="notice error">
+        <p><strong data-i18n>Haftungsausschluss</strong></p>
+        <p data-i18n>Kein Medizinprodukt. Die Ergebnisse ersetzen keine ärztliche Beurteilung; treffen Sie keine Therapieentscheidungen auf ihrer Grundlage. Die Software wird ohne jede Gewähr bereitgestellt. Jede Haftung ist ausgeschlossen, soweit gesetzlich zulässig.</p>
+      </div>
+      <div class="notice info">
+        <p><strong data-i18n>Gesundheitsdaten</strong></p>
+        <p data-i18n>Therapiedaten sind besonders schützenswerte Gesundheitsdaten (Art. 9 DSGVO). astralAPNOE verarbeitet sie nur lokal im Browser und sendet nichts. Achten Sie beim Weitergeben von Exporten, Ausdrucken und Screenshots darauf, wer sie erhält. Seriennummer und Diagnose sind standardmäßig ausgeblendet.</p>
+      </div>
+      <p><a data-help-link href="help/de.html" target="_blank" rel="noopener" data-i18n>Benutzeranleitung öffnen</a></p>
+      <div class="dialog-actions"><button class="btn primary" type="submit" data-i18n>Schließen</button></div>
+    </form>
+  </dialog>
+
+  <!-- Bibliotheken (lokal, MIT) -->
+  <script src="vendor/uPlot.iife.min.js"></script>
+  <script src="vendor/jspdf.umd.min.js"></script>
+  <!-- Kern (Version und i18n zuerst) -->
+  <script src="js/core/version.js"></script>
+  <script src="js/core/i18n.js"></script>
+  <script src="js/i18n/en.js"></script>
+  <script src="js/core/util.js"></script>
+  <script src="js/core/bus.js"></script>
+  <!-- Parser -->
+  <script src="js/parser/edf.js"></script>
+  <script src="js/parser/edfplus.js"></script>
+  <script src="js/parser/tgt.js"></script>
+  <script src="js/parser/errorlog.js"></script>
+  <script src="js/parser/resmed.js"></script>
+  <!-- Analyse -->
+  <script src="js/analytics/stats.js"></script>
+  <script src="js/analytics/downsample.js"></script>
+  <!-- Ansichten (Registry zuerst; weitere Ansichten hier ergänzen) -->
+  <script src="js/views/registry.js"></script>
+  <script src="js/views/charts.js"></script>
+  <script src="js/views/daily.js"></script>
+  <script src="js/views/overview.js"></script>
+  <script src="js/views/table.js"></script>
+  <script src="js/views/sidebar.js"></script>
+  <!-- Exporte -->
+  <script src="js/exporters/oscar-csv.js"></script>
+  <script src="js/exporters/stats-export.js"></script>
+  <script src="js/exporters/pdf.js"></script>
+  <!-- App -->
+  <script src="js/app.js"></script>
+</body>
+</html>

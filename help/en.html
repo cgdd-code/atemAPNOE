@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; script-src 'self' file:; style-src 'self' file: 'unsafe-inline'; img-src 'self' file: data:; connect-src 'none'; font-src 'none'; object-src 'none'">
+  <title>astralAPNOE – User guide</title>
+  <link rel="stylesheet" href="../css/main.css">
+  <link rel="stylesheet" href="../css/help.css">
+  <script src="../js/core/theme-init.js"></script>
+</head>
+<body class="help">
+<!-- SPDX-License-Identifier: Unlicense -->
+<header class="help-head">
+  <span class="brand">astral<b>APNOE</b></span>
+  <span class="hint">User guide · version 0.1.0</span>
+  <span class="spacer"></span>
+  <nav aria-label="Language"><a class="btn small" href="de.html" hreflang="de" lang="de">Deutsche Version</a></nav>
+</header>
+
+<div class="help-wrap">
+<nav class="help-toc" aria-label="Table of contents">
+  <strong>Contents</strong>
+  <ol>
+    <li><a href="#about">What is astralAPNOE?</a></li>
+    <li><a href="#sd-card">Getting the data off the SD card</a></li>
+    <li><a href="#import">Import</a></li>
+    <li><a href="#interface">The interface at a glance</a></li>
+    <li><a href="#daily">Daily view and charts</a></li>
+    <li><a href="#events">Events and channels</a></li>
+    <li><a href="#overview">Long-term statistics</a></li>
+    <li><a href="#table">Data table and data check</a></li>
+    <li><a href="#export">Exports</a></li>
+    <li><a href="#privacy">Privacy and health data</a></li>
+    <li><a href="#accessibility">Keyboard and accessibility</a></li>
+    <li><a href="#faq">Troubleshooting / FAQ</a></li>
+    <li><a href="#disclaimer">Disclaimer</a></li>
+    <li><a href="#license">License</a></li>
+  </ol>
+</nav>
+
+<main class="help-main">
+<h1>User guide</h1>
+<p>astralAPNOE reads the data a ResMed ventilator writes to its SD card and shows it in your browser as charts, statistics and tables. The program runs entirely offline: there is no server, no account and no network connection.</p>
+
+<div class="notice warn">
+  <p><strong>Please read first – vibecoding notice</strong></p>
+  <p>astralAPNOE was developed largely with AI assistance (Claude Code), so-called “vibecoding”, and has not been formally reviewed. So far it has been tested <strong>only with data from a single ResMed Stellar 150</strong>. Other devices (e.g. AirSense, AirCurve, Lumis, Astral), firmware versions or settings may lead to wrong or incomplete results.</p>
+</div>
+<div class="notice error">
+  <p><strong>Not a medical device</strong></p>
+  <p>What you see does not replace a medical assessment. Do not change your therapy based on this program; discuss anything unusual with your doctor or your equipment provider.</p>
+</div>
+
+<h2 id="about">1. What is astralAPNOE?</h2>
+<p>A tool for understanding your own therapy data – similar to the desktop program OSCAR, but as a single web page without installation. It offers:</p>
+<ul>
+  <li>a <strong>daily view</strong> with synchronised charts (flow, mask pressure, leak, volumes, respiratory rate …) and event markers,</li>
+  <li><strong>long-term statistics</strong> over any period,</li>
+  <li>a <strong>data table</strong> with every value read and a data check,</li>
+  <li><strong>exports</strong> as OSCAR-compatible CSV, JSON, CSV, Markdown and PDF,</li>
+  <li>a user interface in <strong>English and German</strong>, with light and dark themes.</li>
+</ul>
+<p><strong>Limitations:</strong> the Stellar 150 does not classify apnoeas as obstructive or central, so astralAPNOE shows them as “apnoea (unclassified)”. Without an oximeter there are no SpO₂/pulse values. Detailed charts exist only for nights the device kept in its <code>DATALOG</code> folder; for all other days only daily summary values are available.</p>
+
+<h2 id="sd-card">2. Getting the data off the SD card</h2>
+<ol>
+  <li>Remove the SD card from the device (ideally while it is switched off or not delivering therapy).</li>
+  <li>Insert it into your computer. The safest approach is to <strong>copy</strong> the whole card into a folder on your computer first and work with the copy.</li>
+  <li>Do not write to or delete anything on the card – the device expects its file structure.</li>
+  <li>Put the card back into the device afterwards.</li>
+</ol>
+<p>A typical card folder contains <code>STR.edf</code>, <code>Identification.tgt</code>, the folders <code>DATALOG</code> and <code>SETTINGS</code> and usually <code>ERRORLOG</code>. astralAPNOE never changes these files; it only reads them.</p>
+
+<h2 id="import">3. Import</h2>
+<ol>
+  <li>Open <code>index.html</code> by double-clicking it. Current versions of Chrome, Edge, Firefox and Safari are supported.</li>
+  <li>Choose <strong>“Select SD card / folder”</strong> and pick the card folder, <em>or</em> simply drag the folder into the browser window.</li>
+  <li><strong>“Files …”</strong> lets you load individual files (e.g. only <code>STR.edf</code>).</li>
+</ol>
+<p>Your browser may ask whether the page may “upload” the folder. That is the browser's standard wording – the files are <strong>only read locally</strong> and are not sent anywhere.</p>
+<p><strong>Try it without your own data:</strong> select the bundled <code>demo-data</code> folder. It contains 60 days of <em>synthetic</em> (invented) data with four detailed nights.</p>
+<figure><img src="../docs/screenshots/en/01-start.png" alt="Start page with drop zone, folder buttons and privacy notice" loading="lazy"><figcaption>Start page: drop or select the folder.</figcaption></figure>
+<p>After reading, the app jumps to the last night. A large card can take a few seconds; progress is shown at the bottom. All data is held in memory only – after closing or reloading the page you need to import again.</p>
+
+<h2 id="interface">4. The interface at a glance</h2>
+<ul>
+  <li><strong>Header:</strong> import, previous/next night (◀ ▶, also <kbd>Page&nbsp;Up</kbd>/<kbd>Page&nbsp;Down</kbd>), export menu, “Sensitive data” (show/hide serial number and diagnosis), language switch <strong>DE | EN</strong>, Help (this guide), About (version, license, notices) and light/dark.</li>
+  <li><strong>Sidebar:</strong> calendar (days with usage are shaded, days with detailed data carry a dot, days under 4 h are marked), sessions of the selected night, night summary and switches for each chart. <kbd>«</kbd> collapses it.</li>
+  <li><strong>Tabs:</strong> Daily view, Long-term statistics, Data table.</li>
+</ul>
+<p>Language, theme, selected charts and sidebar state are remembered in the browser (localStorage) – your therapy data is not.</p>
+
+<h2 id="daily">5. Daily view and charts</h2>
+<figure><img src="../docs/screenshots/en/02-daily.png" alt="Daily view with KPI tiles, navigator, event lane and flow chart" loading="lazy"><figcaption>Daily view of one night with key figures, navigator, events and flow.</figcaption></figure>
+<p>At the top are the night's key figures (usage, AHI, apnoeas/hypopnoeas, IPAP/EPAP, leak, minute ventilation, share of spontaneously triggered breaths). Below are the <strong>navigator</strong> – an overview of the whole night showing the visible window – and the charts. All charts share one time axis.</p>
+<table>
+  <caption class="visually-hidden">Chart controls</caption>
+  <thead><tr><th>Action</th><th>Effect</th></tr></thead>
+  <tbody>
+    <tr><td>Drag with the mouse</td><td>zoom to the selected range</td></tr>
+    <tr><td>Mouse wheel</td><td>zoom in/out at the pointer</td></tr>
+    <tr><td><kbd>Shift</kbd> + drag or wheel</td><td>pan</td></tr>
+    <tr><td>Double-click</td><td>show the whole night</td></tr>
+    <tr><td>Buttons 1 min / 5 min / 1 h / Whole night</td><td>fixed time windows</td></tr>
+    <tr><td>◀ ▶ next to the zoom buttons</td><td>move by one window width</td></tr>
+    <tr><td>Click/drag in the navigator</td><td>move the window there</td></tr>
+    <tr><td><kbd>←</kbd> <kbd>→</kbd>, <kbd>+</kbd> <kbd>−</kbd>, <kbd>Home</kbd>/<kbd>0</kbd> in the focused chart</td><td>pan, zoom, reset</td></tr>
+    <tr><td>Pointer over a chart</td><td>crosshair and tooltip with every value at that moment</td></tr>
+  </tbody>
+</table>
+<figure><img src="../docs/screenshots/en/03-zoom-tooltip.png" alt="Five-minute window with individual breaths and tooltip" loading="lazy"><figcaption>Zoomed to 5 minutes: individual breaths and the tooltip with flow, pressure, IPAP/EPAP, leak, volumes and respiratory rate.</figcaption></figure>
+<p>“Events on charts” additionally draws events as vertical lines behind all charts. The sidebar switches charts on and off and can hide individual sessions of a night.</p>
+<p><strong>Days without detailed data:</strong> for days that exist only in <code>STR.edf</code>, the daily view shows the device's daily values (usage intervals, AHI, percentiles of pressure, leak, volumes …) and a note that no charts are available.</p>
+<figure><img src="../docs/screenshots/en/05-daily-values-only.png" alt="Daily view of a day with daily values only" loading="lazy"><figcaption>A day with daily values only (no charts).</figcaption></figure>
+<figure><img src="../docs/screenshots/en/04-dark.png" alt="Daily view in dark theme" loading="lazy"><figcaption>Dark theme (moon icon, top right).</figcaption></figure>
+
+<h2 id="events">6. Events and channels</h2>
+<h3>Event types</h3>
+<table>
+  <thead><tr><th>Code</th><th>Meaning</th></tr></thead>
+  <tbody>
+    <tr><td>A</td><td>Apnoea (unclassified) – breathing stops for ≥ 10 s; the Stellar 150 does not distinguish obstructive/central. Its duration is drawn as a bar.</td></tr>
+    <tr><td>H</td><td>Hypopnoea – markedly reduced breathing. The Stellar stores no duration, so it is drawn as a tick.</td></tr>
+    <tr><td>OA / CA</td><td>Obstructive / central apnoea (only on devices that classify them)</td></tr>
+    <tr><td>RE, FL, PB</td><td>RERA, flow limitation, periodic breathing (if provided by the device)</td></tr>
+  </tbody>
+</table>
+<p>The <strong>AHI</strong> (apnoea–hypopnoea index) is the number of apnoeas and hypopnoeas per hour of use; the <strong>AI</strong> counts apnoeas only. astralAPNOE shows the device's daily value and re-computes it from the individual events as a cross-check (“AHI self-test” in the night summary).</p>
+<h3>Channels</h3>
+<table>
+  <thead><tr><th>Chart</th><th>Source</th><th>Explanation</th></tr></thead>
+  <tbody>
+    <tr><td>Flow rate (l/min)</td><td>BRF/BRP, 25 Hz</td><td>airflow; positive = inhalation</td></tr>
+    <tr><td>Mask pressure (cmH₂O)</td><td>BRP, 25 Hz + BBB</td><td>measured pressure plus IPAP (inspiratory) and EPAP (expiratory) per breath</td></tr>
+    <tr><td>Leak (l/min)</td><td>BBB, per breath</td><td>unintentional leak (mask fit, mouth)</td></tr>
+    <tr><td>Tidal volume (ml)</td><td>BBB</td><td>Vt – volume per breath</td></tr>
+    <tr><td>Minute and alveolar ventilation (l/min)</td><td>BBB</td><td>air per minute; alveolar = the part that takes part in gas exchange (target in iVAPS mode)</td></tr>
+    <tr><td>Respiratory rate (/min)</td><td>BBB</td><td>breaths per minute</td></tr>
+    <tr><td>Inspiratory/expiratory time (s)</td><td>BBB</td><td>Ti/Te per breath</td></tr>
+    <tr><td>SpO₂, pulse</td><td>SAD</td><td>only with an oximeter attached</td></tr>
+  </tbody>
+</table>
+
+<h2 id="overview">7. Long-term statistics</h2>
+<figure><img src="../docs/screenshots/en/06-overview.png" alt="Long-term statistics with key figures and trend charts" loading="lazy"><figcaption>Long-term statistics over the whole period.</figcaption></figure>
+<p>Pick the period (7, 14, 30, 90 days, All or a custom from–to). The tiles show days with usage, days ≥ 4 h, average usage (per used day and per calendar day), weighted AHI/AI and the median and 95th percentile of pressure and leak, among others. The charts show one value per day; the dashed line on the usage chart marks 4 hours. Clicking a day opens it in the daily view.</p>
+<ul>
+  <li><strong>Usage day:</strong> a day runs from 12:00 noon to 12:00 noon the next day (as on the device). A night that starts after midnight therefore belongs to the previous day.</li>
+  <li><strong>Median / 95 %:</strong> the median is the middle value; the 95th percentile is the value below which 95 % of the time falls – more robust than maxima.</li>
+  <li><strong>Weighted AHI:</strong> total events divided by total hours of use (not the mean of daily values).</li>
+  <li><strong>Times:</strong> the device stores no time zone; all times are device time.</li>
+</ul>
+
+<h2 id="table">8. Data table and data check</h2>
+<figure><img src="../docs/screenshots/en/07-table-days.png" alt="Table of daily values" loading="lazy"><figcaption>Data table, “Days”.</figcaption></figure>
+<p>The sub-tabs show <strong>Days</strong>, <strong>Sessions</strong>, <strong>Events</strong>, <strong>Breaths</strong> (of the selected night), <strong>Settings</strong> (all programs side by side), <strong>Settings history</strong> (changes recorded by the device), <strong>Device events</strong> (mask on/off, battery use …), <strong>Error log</strong> and <strong>Data check</strong>. Click a column header to sort; click a row (or press <kbd>Enter</kbd>) to jump to that day.</p>
+<figure><img src="../docs/screenshots/en/09-settings.png" alt="Device program settings" loading="lazy"><figcaption>Settings: all device programs side by side.</figcaption></figure>
+<p>The <strong>data check</strong> lists for every file whether its structure is valid, whether its checksum matches (CRC32 for <code>.tgt</code> files), warnings raised while reading, the AHI self-test and where personal data occurs (serial number, free-text labels, diagnosis if present).</p>
+<figure><img src="../docs/screenshots/en/08-data-check.png" alt="Data check with integrity table" loading="lazy"><figcaption>Data check.</figcaption></figure>
+
+<h2 id="export">9. Exports</h2>
+<figure><img src="../docs/screenshots/en/10-export-menu.png" alt="Open export menu" loading="lazy"><figcaption>Export menu.</figcaption></figure>
+<table>
+  <thead><tr><th>Format</th><th>Contents</th></tr></thead>
+  <tbody>
+    <tr><td>OSCAR Summary.csv / Sessions.csv / Details.csv</td><td>daily summary, one row per session, events with time and duration. Column headers as in OSCAR. The file ends with a comment line <code># generated by astralAPNOE …</code>.</td></tr>
+    <tr><td>Statistics as JSON</td><td>all daily values, sessions and key figures in machine-readable form, with a <code>generator</code> field (name, version, repository).</td></tr>
+    <tr><td>Statistics as CSV</td><td>one row per day for spreadsheets; the first line is a comment naming program and version.</td></tr>
+    <tr><td>Report as Markdown</td><td>readable text report, e.g. for notes.</td></tr>
+    <tr><td>PDF report</td><td>key-figure tables and the charts currently visible; footer with program, version and repository link.</td></tr>
+    <tr><td>Print</td><td>the browser's print view (also “Save as PDF”).</td></tr>
+  </tbody>
+</table>
+<p>Exports are created in the current interface language (except the OSCAR column headers). Every export names the <strong>program, its version and a link to the repository</strong>, so you can later tell what produced it.</p>
+<figure><img src="../docs/screenshots/en/11-export-dialog.png" alt="Export dialog with period and privacy options" loading="lazy"><figcaption>Export dialog: period and privacy options.</figcaption></figure>
+<p>In the dialog you choose the <strong>period</strong> (the long-term statistics period, all days or only the selected night) and the <strong>privacy options</strong>. Serial number, diagnosis and body height are <strong>excluded by default</strong> and must be ticked deliberately.</p>
+<figure><img src="../docs/screenshots/en/12-pdf-report.png" alt="First page of the PDF report" loading="lazy"><figcaption>PDF report, page 1.</figcaption></figure>
+
+<h2 id="privacy">10. Privacy and health data</h2>
+<div class="notice info">
+  <p><strong>Your therapy data is health data</strong> – a specially protected category of personal data (Art. 9 GDPR).</p>
+</div>
+<ul>
+  <li>astralAPNOE processes everything <strong>locally in your browser</strong>. The page loads no external files, uses no analytics or tracking and technically cannot open connections (Content Security Policy <code>connect-src 'none'</code>).</li>
+  <li>Data lives only in memory and disappears when you close the tab. Only display preferences are stored.</li>
+  <li><strong>Serial number</strong> and <strong>diagnosis/body height</strong> are masked by default. “Sensitive data” shows them temporarily.</li>
+  <li>Exports, printouts and screenshots contain health data. Think about who receives them, and avoid sending them by unencrypted e-mail.</li>
+  <li>The original SD card also contains the serial number and, depending on the device, diagnosis and body height.</li>
+</ul>
+
+<h2 id="accessibility">11. Keyboard and accessibility</h2>
+<ul>
+  <li>Every function is reachable by keyboard (<kbd>Tab</kbd>, <kbd>Enter</kbd>, <kbd>Space</kbd>). Switch tabs with <kbd>←</kbd>/<kbd>→</kbd>, menu items with <kbd>↑</kbd>/<kbd>↓</kbd>; <kbd>Esc</kbd> closes menus and dialogs.</li>
+  <li><kbd>Page&nbsp;Up</kbd>/<kbd>Page&nbsp;Down</kbd> moves to the previous/next night.</li>
+  <li>Charts carry descriptive labels; every value is also available in the data table.</li>
+  <li>Colours are checked for sufficient contrast; events can also be told apart by position and code.</li>
+  <li>The operating system's light/dark preference is followed until you switch it yourself.</li>
+</ul>
+
+<h2 id="faq">12. Troubleshooting / FAQ</h2>
+<dl>
+  <dt><strong>No charts are shown.</strong></dt>
+  <dd>There is no detailed data for this day in the <code>DATALOG</code> folder. The device keeps it only for a limited time. Days with detailed data have a dot in the calendar.</dd>
+  <dt><strong>I cannot drag the folder in.</strong></dt>
+  <dd>Some browsers do not allow dropping folders on <code>file://</code> pages. Use “Select SD card / folder” instead.</dd>
+  <dt><strong>My device is not a Stellar 150.</strong></dt>
+  <dd>Other ResMed devices use similar formats but are untested. Check results critically, e.g. against the device display or OSCAR. The data check shows warnings about unknown files or values.</dd>
+  <dt><strong>The AHI differs from the device.</strong></dt>
+  <dd>astralAPNOE shows the device value. If the re-computation from events differs, the self-test says so – often because sessions cross the noon boundary or are incomplete on the card.</dd>
+  <dt><strong>Times are shifted.</strong></dt>
+  <dd>The device stores no time zone. If the device clock was changed, this appears in the settings history.</dd>
+  <dt><strong>My data is gone after reloading.</strong></dt>
+  <dd>On purpose – for privacy, nothing is stored permanently. Import the folder again.</dd>
+  <dt><strong>I found a bug.</strong></dt>
+  <dd>Please report it in the repository (see About). Do <strong>not attach real health data</strong>; describe the device, firmware and the message from the data check instead.</dd>
+</dl>
+
+<h2 id="disclaimer">13. Disclaimer</h2>
+<p>astralAPNOE is <strong>not a medical device</strong> within the meaning of Regulation (EU) 2017/745 (MDR) and is not intended for diagnosis, therapy, monitoring or treatment decisions. The software is provided “as is”, without warranty of any kind, including accuracy, completeness or fitness for a particular purpose. Any liability for damages arising from its use is excluded to the extent permitted by law. Full text: <code>DISCLAIMER.md</code> in the repository.</p>
+<p>ResMed, Stellar, AirSense, AirCurve, Lumis and Astral are trademarks of ResMed Ltd. astralAPNOE is not affiliated with ResMed. OSCAR is an independent open-source project.</p>
+
+<h2 id="license">14. License</h2>
+<p>astralAPNOE is released into the public domain (<strong>The Unlicense</strong>): you may use, copy, modify and distribute it without restriction. The bundled libraries uPlot and jsPDF are under the MIT license (see <code>THIRD_PARTY_LICENSES.md</code>).</p>
+
+<p class="help-foot">astralAPNOE 0.1.0 · <a href="https://github.com/cgdd-code/astralAPNOE" target="_blank" rel="noopener">github.com/cgdd-code/astralAPNOE</a> · The Unlicense</p>
+</main>
+</div>
+</body>
+</html>
