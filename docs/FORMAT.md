@@ -76,3 +76,38 @@ Keys atemAPNOE does not know are shown raw.
 ## Synthetic demo data
 
 `tools/make-demo-data.js` writes a complete card in this layout with invented values (fixed seed, placeholder serial number, no diagnosis or height). Expected values for the tests are written to `tests/demo-expected.json`.
+
+Partial exports for the archive tests are written to `demo-data-parts/` (see its `README.txt`): an older export of the same device whose last day is still in progress, an export of another device, a copy with one modified day, and an export after a card reset.
+
+## Device archive (atemAPNOE's own format)
+
+### Browser storage
+
+IndexedDB database `atemapnoe` (version 1):
+
+| Store | Key | Content |
+|---|---|---|
+| `machines` | `key` | device: serial, product (`PNA`), model (`SID`), format generation, label, created/updated, last import/backup |
+| `imports` | `id` (index `machineKey`) | one record per import: sequence number, time, source name, app/parser version, fingerprint, file list `[{path, sha, size, kind}]`, report summary, resolution and decisions |
+| `blobs` | SHA-256 (hex) | original file content, gzip-compressed when that saves at least 10 % (`gz` flag) |
+| `meta` | `k` | `enabled` (opt-in flag) |
+
+`machineKey` = first 16 hex digits of SHA-256(`PNA|SID|SRN`), so the serial number does not appear in keys or file names.
+
+### Fingerprint and comparison
+
+For every export atemAPNOE computes a fingerprint: device identity, files with SHA-256, per STR day a signature of all raw values plus usage mask, AHI/AI and on/off intervals, per session start, duration, end marker and file types, the settings-change log (SCH) and the start points of STR and SCH. Comparison with the archive state (all previous imports folded in order) classifies each day and session as *added*, *same*, *extended* (archive version was a prefix: day still in progress or incomplete session), *older* (archive is more complete) or *conflict*, and the whole export as `new-machine`, `extends`, `duplicate`, `no-overlap`, `conflicts` or `blocked`.
+
+When an archive is opened, root files of each import appear as `imports/<seq>/…` in a virtual card and each session's files are taken from the import chosen by the fold. The parser merges STR day by day (explicit decision first, then the newest export), deduplicates SCH/SEV/AEV entries and unites error-log entries.
+
+### Backup file `.atemapnoe`
+
+A ZIP file (method *stored*, UTF-8 names) for one device:
+
+```
+manifest.json     {"format":"atemapnoe-backup","formatVersion":1,"createdAt",…,"app":{name,version,repository},"machine":{…},"imports":[…]}
+files/<sha256>    original files, uncompressed
+README.txt        short notice (contains health data and serial number)
+```
+
+Restoring verifies every file against its SHA-256 and merges the imports one by one with the same comparison; conflicts keep the archive version unless the backup records a different decision.

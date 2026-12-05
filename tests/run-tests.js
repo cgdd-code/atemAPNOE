@@ -82,6 +82,11 @@ const { check, done } = checker();
   const keys = new Set();
   const re = /\b(?:t|msg|M|RM\.i18n\.t|RM\.i18n\.msg)\(\s*'((?:[^'\\]|\\.)+)'/g;
   for (const f of files) { const src = fs.readFileSync(f, 'utf8'); let m; while ((m = re.exec(src))) keys.add(m[1].replace(/\\'/g, "'")); }
+  // Archiv: Meldungen des Prüfberichts und Fehlermeldungen, die übersetzt angezeigt werden
+  const reArch = /\b(?:block|note|new Error)\(\s*'((?:[^'\\]|\\.)+)'|\bconfirm\(\s*'[^']*',\s*'((?:[^'\\]|\\.)+)'/g;
+  for (const f of files.filter(f => f.includes(`${path.sep}archive${path.sep}`))) { const src = fs.readFileSync(f, 'utf8'); let m; while ((m = reArch.exec(src))) keys.add((m[1] || m[2]).replace(/\\'/g, "'")); }
+  // Tabellen-/Dialogbeschriftungen in Arrays: ['…', …] werden per t() gerendert
+  for (const f of files.filter(f => /views[\\/](archive|table)\.js$/.test(f))) { const src = fs.readFileSync(f, 'utf8'); for (const m of src.matchAll(/(?:label|caption): '((?:[^'\\]|\\.)+)'/g)) keys.add(m[1]); }
   const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
   for (const m of html.matchAll(/<(\w+)[^>]*\bdata-i18n\b(?:="([^"]*)")?[^>]*>([^<]*)<\/\1>/g)) keys.add(m[2] || m[3].replace(/\s+/g, ' ').trim().replace(/&amp;/g, '&'));
   for (const m of html.matchAll(/(aria-label|title)="([^"]+)"[^>]*data-i18n-attr/g)) keys.add(m[2]);
@@ -90,7 +95,8 @@ const { check, done } = checker();
   ctxKeys.forEach(k => keys.add(k));
   for (const w of M.warnings) if (typeof w.msg === 'string') keys.add(w.msg);
   const missing = [...keys].filter(k => k && /[A-Za-zÄÖÜäöüß]{2}/.test(k) && !(k in en) && !Object.values(en).includes(k));
-  check(`alle ${keys.size} Texte haben eine englische Übersetzung`, missing.length === 0, missing.slice(0, 12).join(' | '));
+  check(`alle ${keys.size} Texte haben eine englische Übersetzung`, missing.length === 0, missing.length);
+  if (missing.length) console.log(missing.map(k => `      FEHLT: ${k}`).join('\n'));
 
   console.log('== Sicherheit / Datenschutz');
   const appCode = files.map(f => fs.readFileSync(f, 'utf8')).join('\n') + html;

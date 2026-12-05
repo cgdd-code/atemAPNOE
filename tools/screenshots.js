@@ -17,11 +17,12 @@ const { chromium } = require('playwright');
 const ROOT = path.resolve(__dirname, '..');
 const APP = 'file://' + path.join(ROOT, 'index.html');
 const DATA = path.join(ROOT, 'demo-data');
+const PARTS = path.join(ROOT, 'demo-data-parts');
 const OUT = path.join(ROOT, 'docs', 'screenshots');
 
 const L = {
-  de: { daily: 'Tagesansicht', overview: 'Langzeit-Statistik', table: 'Daten-Tabelle', check: 'Datenprüfung', settings: 'Einstellungen', events: 'Ereignisse', whole: 'Ganze Nacht', all: 'Alle' },
-  en: { daily: 'Daily view', overview: 'Long-term statistics', table: 'Data table', check: 'Data check', settings: 'Settings', events: 'Events', whole: 'Whole night', all: 'All' },
+  de: { daily: 'Tagesansicht', overview: 'Langzeit-Statistik', table: 'Daten-Tabelle', check: 'Datenprüfung', settings: 'Einstellungen', events: 'Ereignisse', whole: 'Ganze Nacht', all: 'Alle', keepAll: 'Alle: Archiv behalten', imports: 'Archiv / Importe' },
+  en: { daily: 'Daily view', overview: 'Long-term statistics', table: 'Data table', check: 'Data check', settings: 'Settings', events: 'Events', whole: 'Whole night', all: 'All', keepAll: 'All: keep archive', imports: 'Archive / imports' },
 };
 
 (async () => {
@@ -102,6 +103,31 @@ const L = {
     await page.locator('#btn-about').click();
     await shot('13-about');
     await page.keyboard.press('Escape');
+
+    // Geräte-Archiv: älteren Teil-Export A anlegen, demo-data ergänzt ihn, D-tampered zeigt einen Widerspruch
+    await page.goto(APP);
+    await page.locator(`[data-lang="${lang}"]`).click();
+    await page.locator('#btn-archive-enable').click();
+    const openDialog = async d => { await page.setInputFiles('#in-folder', d); await page.waitForSelector('#archive-dialog[open]', { timeout: 60000 }); };
+    const commit = async n => { await page.locator('#archive-commit').click(); await page.waitForFunction(k => RM.state.get().model?.archive?.imports.length === k, n, { timeout: 60000 }); };
+    await openDialog(path.join(PARTS, 'A-older'));
+    await page.locator('#archive-dialog fieldset input[type=checkbox]').check();
+    await commit(1);
+    await openDialog(DATA);
+    await shot('15-archive-preview');
+    await commit(2);
+    await openDialog(path.join(PARTS, 'D-tampered'));
+    await page.getByRole('button', { name: t.keepAll }).click();
+    await shot('16-archive-conflict');
+    await commit(3);
+    await page.locator('#progress').evaluate(el => { el.hidden = true; });
+    await page.getByRole('tab', { name: t.table }).click();
+    await page.getByRole('tab', { name: t.imports, exact: true }).click();
+    await shot('17-archive-imports');
+    await page.reload();
+    await page.waitForSelector('#archive-home .machine-card');
+    await page.locator('#archive-home').scrollIntoViewIfNeeded();
+    await shot('14-archive-home');
 
     if (errors.length) { console.error(`Seitenfehler (${lang}):`, errors); process.exitCode = 1; }
     await ctx.close();

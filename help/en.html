@@ -13,7 +13,7 @@
 <!-- SPDX-License-Identifier: Unlicense -->
 <header class="help-head">
   <span class="brand">atem<b>APNOE</b></span>
-  <span class="hint">User guide · version 0.1.0</span>
+  <span class="hint">User guide · version 0.2.0</span>
   <span class="spacer"></span>
   <nav aria-label="Language"><a class="btn small" href="de.html" hreflang="de" lang="de">Deutsche Version</a></nav>
 </header>
@@ -25,6 +25,7 @@
     <li><a href="#about">What is atemAPNOE?</a></li>
     <li><a href="#sd-card">Getting the data off the SD card</a></li>
     <li><a href="#import">Import</a></li>
+    <li><a href="#archive">Device archive and incremental import</a></li>
     <li><a href="#interface">The interface at a glance</a></li>
     <li><a href="#daily">Daily view and charts</a></li>
     <li><a href="#events">Events and channels</a></li>
@@ -81,17 +82,51 @@
 <p>Your browser may ask whether the page may “upload” the folder. That is the browser's standard wording – the files are <strong>only read locally</strong> and are not sent anywhere.</p>
 <p><strong>Try it without your own data:</strong> select the bundled <code>demo-data</code> folder. It contains 60 days of <em>synthetic</em> (invented) data with four detailed nights.</p>
 <figure><img src="../docs/screenshots/en/01-start.png" alt="Start page with drop zone, folder buttons and privacy notice" loading="lazy"><figcaption>Start page: drop or select the folder.</figcaption></figure>
-<p>After reading, the app jumps to the last night. A large card can take a few seconds; progress is shown at the bottom. All data is held in memory only – after closing or reloading the page you need to import again.</p>
+<p>After reading, the app jumps to the last night. A large card can take a few seconds; progress is shown at the bottom. Without the archive all data is held in memory only – after closing or reloading the page you need to import again. With the <a href="#archive">device archive</a> it is kept permanently.</p>
 
-<h2 id="interface">4. The interface at a glance</h2>
+<h2 id="archive">4. Device archive and incremental import</h2>
+<p>The device keeps detailed data (<code>DATALOG</code>) only for a limited time – older nights disappear from the card. The <strong>device archive</strong> keeps all imported data permanently in this browser: detailed data <em>and</em> daily values for the long-term statistics. Every new export from the SD card <strong>extends</strong> the archive; what is already there is kept.</p>
+<h3>Why per device?</h3>
+<p>Each device gets its own archive, identified by serial number, product and model (<code>Identification.tgt</code>). Daily values, settings, event logs and clock time (the device knows no time zone) always belong to exactly one device – mixing them would distort statistics and logs. If you change devices, you will have two archives.</p>
+<h3>Enabling the archive</h3>
+<p>Permanent storage is <strong>opt-in</strong>. On the start page under “Device archive”, or via <strong>Archive</strong> in the header, choose “Enable archive”. Until then atemAPNOE works in memory only, as before.</p>
+<figure><img src="../docs/screenshots/en/14-archive-home.png" alt="Start page with the device archive section and one archived device" loading="lazy"><figcaption>Device archive on the start page: period, days with usage, detailed nights, imports, storage, reminder about a missing backup.</figcaption></figure>
+<h3>Import with checks</h3>
+<p>With the archive enabled, atemAPNOE checks every new export before anything is stored and shows the <strong>“Check import”</strong> report:</p>
 <ul>
-  <li><strong>Header:</strong> import, previous/next night (◀ ▶, also <kbd>Page&nbsp;Up</kbd>/<kbd>Page&nbsp;Down</kbd>), export menu, “Sensitive data” (show/hide serial number and diagnosis), language switch <strong>DE | EN</strong>, Help (this guide), About (version, license, notices) and light/dark.</li>
+  <li><strong>Unambiguous device?</strong> The serial number must match in <code>Identification.tgt</code>, the settings and all EDF files. Contradicting serial numbers (mixed export) or damaged core files <strong>block</strong> the import.</li>
+  <li><strong>New device?</strong> After confirmation a separate archive is created; you can choose its name.</li>
+  <li><strong>Does the export fit?</strong> Every day and every session is compared with the archive: <em>new</em>, <em>identical (confirmed)</em>, <em>completed</em> (e.g. a day still in progress at the earlier export, or a session that was incomplete then), <em>more complete in archive</em> (older export – nothing is overwritten) or <em>conflict</em>. At least one identical day or session proves that the export really continues the archive.</li>
+  <li><strong>Gap?</strong> If export and archive do not overlap, the report shows the gap in days and asks for confirmation.</li>
+  <li><strong>Notes</strong> appear for, among others, missing entries in the settings log (card reset?), new clock changes or a different start of the daily statistics (card formatted or replaced).</li>
+  <li><strong>Already contained:</strong> an export whose files are all in the archive already is recognised; you can open the archive directly.</li>
+</ul>
+<figure><img src="../docs/screenshots/en/15-archive-preview.png" alt="Check import dialog: the export unambiguously extends the archive, with counts of new, confirmed and completed days and sessions" loading="lazy"><figcaption>A newer export extends the archive: 39 days confirmed, 1 day completed, 20 days and 5 sessions new.</figcaption></figure>
+<p>Three choices: <strong>“Save to archive”</strong>, <strong>“View only (do not save)”</strong> or <strong>“Cancel”</strong>. Saving is atomic – an interruption leaves no half-written state. Identical files are stored only once.</p>
+<h3>Conflicts</h3>
+<p>If a day or session differs from the archive for no explainable reason (different content under the same key), the import is held. You decide per entry or for all: <strong>“Keep archive”</strong> or <strong>“Use new version”</strong>. Both versions are stored; the decision can be changed later.</p>
+<figure><img src="../docs/screenshots/en/16-archive-conflict.png" alt="Check import dialog with a conflict in the AHI of one day and the choice keep archive or use new version" loading="lazy"><figcaption>Conflict: the AHI of one day differs – you decide which version applies.</figcaption></figure>
+<h3>Opening the archive and import history</h3>
+<p>“Open” shows all data of the device merged – like a single, complete SD card. The <strong>Archive</strong> button in the header is then highlighted. In the data table, the <strong>“Archive / imports”</strong> section lists all imports with their check result and the conflicts with a toggle. The “Days” and “Sessions” tables get a <strong>Source</strong> column (import number).</p>
+<figure><img src="../docs/screenshots/en/17-archive-imports.png" alt="Data table, archive and imports section, with three imports and one decided conflict" loading="lazy"><figcaption>Import history and decisions.</figcaption></figure>
+<h3>Backup file</h3>
+<p>Browser storage is lost when you clear browser data, switch profiles or reinstall the computer. So save a <strong>backup</strong> regularly (<code>.atemapnoe</code>, one per device). It is an ordinary ZIP file with the unmodified original files and a description (<code>manifest.json</code>) and can be opened with any unzip tool. A reminder appears when data has been added since the last backup.</p>
+<p>“Restore backup …” reads such a file – also in another browser or on another computer. The imports are merged into an existing archive with the same checks; every file is verified by its SHA-256 checksum.</p>
+<div class="notice warn"><p><strong>The backup file contains all health data and the serial number.</strong> Keep it safe (e.g. on an encrypted drive).</p></div>
+<h3>Rename and delete</h3>
+<p>You can give each device any name. “Delete” removes a device archive with all its data permanently; type the device name to confirm.</p>
+<h3>Browsers</h3>
+<p>Tested with Chrome/Chromium, Firefox and WebKit (Safari engine), each with <code>index.html</code> opened locally. If a browser provides no persistent storage, the start page says so; data can then only be viewed. When enabling, Firefox may ask whether the page may store data persistently – recommended, but not required.</p>
+
+<h2 id="interface">5. The interface at a glance</h2>
+<ul>
+  <li><strong>Header:</strong> import, previous/next night (◀ ▶, also <kbd>Page&nbsp;Up</kbd>/<kbd>Page&nbsp;Down</kbd>), export menu, “Sensitive data” (show/hide serial number and diagnosis), language switch <strong>DE | EN</strong>, <strong>Archive</strong> (manage device archive), Help (this guide), About (version, license, notices) and light/dark.</li>
   <li><strong>Sidebar:</strong> calendar (days with usage are shaded, days with detailed data carry a dot, days under 4 h are marked), sessions of the selected night, night summary and switches for each chart. <kbd>«</kbd> collapses it.</li>
   <li><strong>Tabs:</strong> Daily view, Long-term statistics, Data table.</li>
 </ul>
 <p>Language, theme, selected charts and sidebar state are remembered in the browser (localStorage) – your therapy data is not.</p>
 
-<h2 id="daily">5. Daily view and charts</h2>
+<h2 id="daily">6. Daily view and charts</h2>
 <figure><img src="../docs/screenshots/en/02-daily.png" alt="Daily view with KPI tiles, navigator, event lane and flow chart" loading="lazy"><figcaption>Daily view of one night with key figures, navigator, events and flow.</figcaption></figure>
 <p>At the top are the night's key figures (usage, AHI, apnoeas/hypopnoeas, IPAP/EPAP, leak, minute ventilation, share of spontaneously triggered breaths). Below are the <strong>navigator</strong> – an overview of the whole night showing the visible window – and the charts. All charts share one time axis.</p>
 <table>
@@ -115,7 +150,7 @@
 <figure><img src="../docs/screenshots/en/05-daily-values-only.png" alt="Daily view of a day with daily values only" loading="lazy"><figcaption>A day with daily values only (no charts).</figcaption></figure>
 <figure><img src="../docs/screenshots/en/04-dark.png" alt="Daily view in dark theme" loading="lazy"><figcaption>Dark theme (moon icon, top right).</figcaption></figure>
 
-<h2 id="events">6. Events and channels</h2>
+<h2 id="events">7. Events and channels</h2>
 <h3>Event types</h3>
 <table>
   <thead><tr><th>Code</th><th>Meaning</th></tr></thead>
@@ -142,7 +177,7 @@
   </tbody>
 </table>
 
-<h2 id="overview">7. Long-term statistics</h2>
+<h2 id="overview">8. Long-term statistics</h2>
 <figure><img src="../docs/screenshots/en/06-overview.png" alt="Long-term statistics with key figures and trend charts" loading="lazy"><figcaption>Long-term statistics over the whole period.</figcaption></figure>
 <p>Pick the period (7, 14, 30, 90 days, All or a custom from–to). The tiles show days with usage, days ≥ 4 h, average usage (per used day and per calendar day), weighted AHI/AI and the median and 95th percentile of pressure and leak, among others. The charts show one value per day; the dashed line on the usage chart marks 4 hours. Clicking a day opens it in the daily view.</p>
 <ul>
@@ -152,14 +187,14 @@
   <li><strong>Times:</strong> the device stores no time zone; all times are device time.</li>
 </ul>
 
-<h2 id="table">8. Data table and data check</h2>
+<h2 id="table">9. Data table and data check</h2>
 <figure><img src="../docs/screenshots/en/07-table-days.png" alt="Table of daily values" loading="lazy"><figcaption>Data table, “Days”.</figcaption></figure>
 <p>The sub-tabs show <strong>Days</strong>, <strong>Sessions</strong>, <strong>Events</strong>, <strong>Breaths</strong> (of the selected night), <strong>Settings</strong> (all programs side by side), <strong>Settings history</strong> (changes recorded by the device), <strong>Device events</strong> (mask on/off, battery use …), <strong>Error log</strong> and <strong>Data check</strong>. Click a column header to sort; click a row (or press <kbd>Enter</kbd>) to jump to that day.</p>
 <figure><img src="../docs/screenshots/en/09-settings.png" alt="Device program settings" loading="lazy"><figcaption>Settings: all device programs side by side.</figcaption></figure>
 <p>The <strong>data check</strong> lists for every file whether its structure is valid, whether its checksum matches (CRC32 for <code>.tgt</code> files), warnings raised while reading, the AHI self-test and where personal data occurs (serial number, free-text labels, diagnosis if present).</p>
 <figure><img src="../docs/screenshots/en/08-data-check.png" alt="Data check with integrity table" loading="lazy"><figcaption>Data check.</figcaption></figure>
 
-<h2 id="export">9. Exports</h2>
+<h2 id="export">10. Exports</h2>
 <figure><img src="../docs/screenshots/en/10-export-menu.png" alt="Open export menu" loading="lazy"><figcaption>Export menu.</figcaption></figure>
 <table>
   <thead><tr><th>Format</th><th>Contents</th></tr></thead>
@@ -177,19 +212,20 @@
 <p>In the dialog you choose the <strong>period</strong> (the long-term statistics period, all days or only the selected night) and the <strong>privacy options</strong>. Serial number, diagnosis and body height are <strong>excluded by default</strong> and must be ticked deliberately.</p>
 <figure><img src="../docs/screenshots/en/12-pdf-report.png" alt="First page of the PDF report" loading="lazy"><figcaption>PDF report, page 1.</figcaption></figure>
 
-<h2 id="privacy">10. Privacy and health data</h2>
+<h2 id="privacy">11. Privacy and health data</h2>
 <div class="notice info">
   <p><strong>Your therapy data is health data</strong> – a specially protected category of personal data (Art. 9 GDPR).</p>
 </div>
 <ul>
   <li>atemAPNOE processes everything <strong>locally in your browser</strong>. The page loads no external files, uses no analytics or tracking and technically cannot open connections (Content Security Policy <code>connect-src 'none'</code>).</li>
-  <li>Data lives only in memory and disappears when you close the tab. Only display preferences are stored.</li>
+  <li>Without the archive, data lives only in memory and disappears when you close the tab; only display preferences are stored.</li>
+  <li>The <a href="#archive">device archive</a> is <strong>opt-in</strong>. It is stored <strong>unencrypted</strong> in this browser profile (IndexedDB) on this computer; anyone with access to your user account can read it. Chrome shares this storage between all locally opened pages (<code>file://</code>). Backup files contain all health data and the serial number. Delete an archive via “Archive” → “Delete”; the browser settings (“clear site data”) remove everything at once.</li>
   <li><strong>Serial number</strong> and <strong>diagnosis/body height</strong> are masked by default. “Sensitive data” shows them temporarily.</li>
   <li>Exports, printouts and screenshots contain health data. Think about who receives them, and avoid sending them by unencrypted e-mail.</li>
   <li>The original SD card also contains the serial number and, depending on the device, diagnosis and body height.</li>
 </ul>
 
-<h2 id="accessibility">11. Keyboard and accessibility</h2>
+<h2 id="accessibility">12. Keyboard and accessibility</h2>
 <ul>
   <li>Every function is reachable by keyboard (<kbd>Tab</kbd>, <kbd>Enter</kbd>, <kbd>Space</kbd>). Switch tabs with <kbd>←</kbd>/<kbd>→</kbd>, menu items with <kbd>↑</kbd>/<kbd>↓</kbd>; <kbd>Esc</kbd> closes menus and dialogs.</li>
   <li><kbd>Page&nbsp;Up</kbd>/<kbd>Page&nbsp;Down</kbd> moves to the previous/next night.</li>
@@ -198,7 +234,7 @@
   <li>The operating system's light/dark preference is followed until you switch it yourself.</li>
 </ul>
 
-<h2 id="faq">12. Troubleshooting / FAQ</h2>
+<h2 id="faq">13. Troubleshooting / FAQ</h2>
 <dl>
   <dt><strong>No charts are shown.</strong></dt>
   <dd>There is no detailed data for this day in the <code>DATALOG</code> folder. The device keeps it only for a limited time. Days with detailed data have a dot in the calendar.</dd>
@@ -211,19 +247,23 @@
   <dt><strong>Times are shifted.</strong></dt>
   <dd>The device stores no time zone. If the device clock was changed, this appears in the settings history.</dd>
   <dt><strong>My data is gone after reloading.</strong></dt>
-  <dd>On purpose – for privacy, nothing is stored permanently. Import the folder again.</dd>
+  <dd>Without the archive this is on purpose – for privacy, nothing is stored permanently. Enable the <a href="#archive">device archive</a> if you want to keep the data.</dd>
+  <dt><strong>The import reports a conflict.</strong></dt>
+  <dd>A day or session in the export has different content than in the archive – for example because files were modified or the card comes from another device. Check the source; if in doubt, “Keep archive”. The decision can be changed under Data table → “Archive / imports”.</dd>
+  <dt><strong>The archive is gone.</strong></dt>
+  <dd>Browser data cleared, a different browser profile or a private window? Restore the latest backup file, then import the current SD card.</dd>
   <dt><strong>I found a bug.</strong></dt>
   <dd>Please report it in the repository (see About). Do <strong>not attach real health data</strong>; describe the device, firmware and the message from the data check instead.</dd>
 </dl>
 
-<h2 id="disclaimer">13. Disclaimer</h2>
+<h2 id="disclaimer">14. Disclaimer</h2>
 <p>atemAPNOE is <strong>not a medical device</strong> within the meaning of Regulation (EU) 2017/745 (MDR) and is not intended for diagnosis, therapy, monitoring or treatment decisions. The software is provided “as is”, without warranty of any kind, including accuracy, completeness or fitness for a particular purpose. Any liability for damages arising from its use is excluded to the extent permitted by law. Full text: <code>DISCLAIMER.md</code> in the repository.</p>
 <p>ResMed, Stellar, AirSense, AirCurve, Lumis and Astral are trademarks of ResMed Ltd. atemAPNOE is not affiliated with ResMed. OSCAR is an independent open-source project.</p>
 
-<h2 id="license">14. License</h2>
+<h2 id="license">15. License</h2>
 <p>atemAPNOE is released into the public domain (<strong>The Unlicense</strong>): you may use, copy, modify and distribute it without restriction. The bundled libraries uPlot and jsPDF are under the MIT license (see <code>THIRD_PARTY_LICENSES.md</code>).</p>
 
-<p class="help-foot">atemAPNOE 0.1.0 · <a href="https://github.com/cgdd-code/atemAPNOE" target="_blank" rel="noopener">github.com/cgdd-code/atemAPNOE</a> · The Unlicense</p>
+<p class="help-foot">atemAPNOE 0.2.0 · <a href="https://github.com/cgdd-code/atemAPNOE" target="_blank" rel="noopener">github.com/cgdd-code/atemAPNOE</a> · The Unlicense</p>
 </main>
 </div>
 </body>

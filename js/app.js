@@ -57,36 +57,89 @@
     return out;
   }
 
+  /* Fortschritts-/Statuszeile unten */
+  let statusTimer = null;
+  function status(text, autoHide = false, pct = null) {
+    const prog = $('progress');
+    clearTimeout(statusTimer);
+    prog.hidden = false;
+    $('progress-text').textContent = text;
+    if (pct != null) $('progress-bar').style.width = `${pct}%`;
+    if (autoHide) statusTimer = setTimeout(() => { prog.hidden = true; }, 3500);
+  }
+  const hideStatus = () => { clearTimeout(statusTimer); $('progress').hidden = true; };
+  const progressCb = (done, total, label) => status(t('Einlesen: {l} ({a}/{b})', { l: typeof label === 'object' ? t(label) : label, a: done, b: total }), false, Math.round(done / total * 100));
+
+  /** Modell anzeigen (letzte Nacht mit Detaildaten oder – beim erneuten Öffnen – den bisherigen Tag) */
+  function showModel(model, { keepDay = false } = {}) {
+    const days = [...model.days.values()];
+    const st = RM.state.get();
+    const lastDetail = days.filter(d => d.sessions.length).pop() || days.filter(d => d.stats.used).pop() || days[days.length - 1];
+    const day = keepDay && model.days.has(st.selectedDay) ? st.selectedDay : lastDetail.key;
+    RM.state.set({ model, selectedDay: day, excludedSessions: [], view: RM.views.get(st.view) ? st.view : 'daily' });
+    updateArchiveBadge();
+  }
+
   async function runImport(entries) {
     const err = $('import-error');
     err.textContent = '';
     if (!entries.length) return;
-    const prog = $('progress'), bar = $('progress-bar'), txt = $('progress-text');
-    prog.hidden = false;
-    txt.textContent = t('{n} Dateien werden eingelesen …', { n: entries.length });
+    status(t('{n} Dateien werden eingelesen …', { n: entries.length }), false, 0);
     try {
       const t0 = performance.now();
-      const model = await RM.parser.resmed.load(entries, {
-        onProgress: (done, total, label) => { bar.style.width = `${Math.round(done / total * 100)}%`; txt.textContent = t('Einlesen: {l} ({a}/{b})', { l: typeof label === 'object' ? t(label) : label, a: done, b: total }); },
-      });
+      const model = await RM.parser.resmed.load(entries, { onProgress: progressCb });
       if (!model.days.size) {
         throw new Error(t('In der Auswahl wurden keine auswertbaren ResMed-Daten gefunden (STR.edf oder DATALOG-Sessions). Bitte den kompletten Ordner der SD-Karte wählen.'));
       }
-      const days = [...model.days.values()];
-      const lastDetail = days.filter(d => d.sessions.length).pop() || days.filter(d => d.stats.used).pop() || days[days.length - 1];
-      const st = RM.state.get();
-      RM.state.set({ model, selectedDay: lastDetail.key, excludedSessions: [], view: RM.views.get(st.view) ? st.view : 'daily' });
       const errors = model.warnings.filter(w => w.level === 'error').length;
-      txt.textContent = t('Fertig: {s} Sessions, {d} Tage in {ms} ms', { s: model.sessions.length, d: model.days.size, ms: Math.round(performance.now() - t0) }) + (errors ? ` · ${t('{n} Fehler (siehe Daten-Tabelle → Datenprüfung)', { n: errors })}` : '') + '.';
-      bar.style.width = '100%';
-      setTimeout(() => { prog.hidden = true; }, 2500);
+      const doneText = t('Fertig: {s} Sessions, {d} Tage in {ms} ms', { s: model.sessions.length, d: model.days.size, ms: Math.round(performance.now() - t0) }) + (errors ? ` · ${t('{n} Fehler (siehe Daten-Tabelle → Datenprüfung)', { n: errors })}` : '') + '.';
+      const AR = RM.archive;
+      if (!(AR.status.available && AR.status.enabled)) { showModel(model); status(doneText, true, 100); return; }
+
+      // Archiv: prüfen, Bericht zeigen, nach Bestätigung übernehmen
+      const an = await AR.analyze(entries, model, { onProgress: (a, b) => status(t('Abgleich mit dem Archiv: Prüfsummen {a}/{b}', { a, b }), false, Math.round(a / b * 100)) });
+      hideStatus();
+      const choice = await RM.archiveUI.preview(an);
+      if (choice.action === 'view') { showModel(model); status(doneText, true, 100); }
+      else if (choice.action === 'open') await openMachine(an.key);
+      else if (choice.action === 'commit') {
+        status(t('Wird ins Archiv übernommen …'), false, 100);
+        const r = await AR.commit(an, choice.decisions, { label: choice.label });
+        await openMachine(r.machine.key);
+        status(t('Im Archiv gespeichert: {n} neue Datei(en).', { n: r.newBlobs }), true, 100);
+      } else if (!RM.state.get().model) showWorkspace(false);
+      RM.archiveUI.refresh();
     } catch (e) {
       console.error(e);
-      prog.hidden = true;
+      hideStatus();
       err.append(U.el('p', { class: 'notice error' }, t('Import fehlgeschlagen: {m}', { m: e.i18n ? t(e.i18n, e.params) : e.message })));
       if (!RM.state.get().model) showWorkspace(false);
     }
   }
+
+  /** Archiv eines Geräts als virtuelle Karte öffnen */
+  async function openMachine(key, { keepDay = false } = {}) {
+    if ($('archive-manager').open) $('archive-manager').close();
+    status(t('Archiv wird geöffnet …'), false, 0);
+    try {
+      const M = await RM.archive.open(key, { onProgress: progressCb });
+      showModel(M, { keepDay });
+      status(t('Archiv „{l}“: {d} Tage, {s} Sessions.', { l: M.archive.machine.label, d: M.days.size, s: M.sessions.length }), true, 100);
+    } catch (e) {
+      console.error(e);
+      status(t('Archiv konnte nicht geöffnet werden: {m}', { m: e.message }), true);
+    }
+  }
+  function updateArchiveBadge() {
+    const b = $('archive-badge');
+    const ar = RM.state.get().model?.archive;
+    b.hidden = !ar;
+    b.textContent = ar ? t('Archiv: {l}', { l: ar.machine.label }) : '';
+    const btn = $('btn-archive');
+    btn.classList.toggle('archive-open', !!ar);
+    btn.title = ar ? t('Archiv: {l}', { l: ar.machine.label }) : t('Geräte-Archiv verwalten');
+  }
+  function closeModel() { RM.state.set({ model: null }); updateArchiveBadge(); }
 
   function setupImport() {
     const inFolder = $('in-folder'), inFiles = $('in-files');
@@ -291,6 +344,8 @@
       RM.i18n.apply(document);
       applyTheme(currentTheme());
       updateHelpLinks();
+      updateArchiveBadge();
+      RM.archiveUI.refresh();
       if (st.model) { renderTabs(); mountView(); RM.sidebar.render(); }
     } else if ('model' in patch) {
       showWorkspace(!!st.model);
@@ -339,6 +394,8 @@
       RM.state.set({ theme: t });
     });
     $('btn-pii').addEventListener('click', () => RM.state.set({ showPII: !RM.state.get().showPII }));
+    $('btn-archive').addEventListener('click', () => RM.archiveUI.openManager());
+    RM.archive.init().then(() => RM.archiveUI.refresh()).catch(e => console.error(e));
     window.addEventListener('beforeprint', beforePrint);
     window.addEventListener('afterprint', afterPrint);
     document.addEventListener('keydown', e => {
@@ -355,5 +412,6 @@
   }
 
   RM.app = { runImport, withLightTheme };
+  RM.appActions = { openMachine, status, closeModel, updateArchiveBadge };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })(typeof globalThis !== 'undefined' ? globalThis : window);

@@ -7,7 +7,7 @@
   const RM = (g.RM = g.RM || {});
   RM.APP = {
     name: 'atemAPNOE',
-    version: '0.1.0',
+    version: '0.2.0',
     repo: 'https://github.com/cgdd-code/atemAPNOE',
     license: 'Unlicense',
     signature() { return `${this.name} ${this.version} – ${this.repo}`; },

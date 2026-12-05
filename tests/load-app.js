@@ -13,10 +13,12 @@ const APP_SCRIPTS = [
   'js/parser/edf.js', 'js/parser/edfplus.js', 'js/parser/tgt.js', 'js/parser/errorlog.js', 'js/parser/resmed.js',
   'js/analytics/stats.js', 'js/analytics/downsample.js',
   'js/exporters/oscar-csv.js', 'js/exporters/stats-export.js',
+  'js/archive/hash.js', 'js/archive/compare.js', 'js/archive/store-mem.js', 'js/archive/store-idb.js', 'js/archive/archive.js', 'js/archive/backup.js',
 ];
 
 function loadApp() {
-  const ctx = { console, setTimeout, clearTimeout, TextDecoder, Blob: globalThis.Blob, URL };
+  const ctx = { console, setTimeout, clearTimeout, TextDecoder, TextEncoder, Blob: globalThis.Blob, URL, crypto: globalThis.crypto,
+    CompressionStream: globalThis.CompressionStream, DecompressionStream: globalThis.DecompressionStream, Response: globalThis.Response };
   ctx.globalThis = ctx;
   vm.createContext(ctx);
   for (const f of APP_SCRIPTS) vm.runInContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), ctx, { filename: f });

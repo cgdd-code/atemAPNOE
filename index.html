@@ -39,6 +39,7 @@
     </nav>
 
     <div class="header-group" id="header-actions" hidden>
+      <span class="archive-badge" id="archive-badge" hidden></span>
       <div class="menu">
         <button class="btn" type="button" id="btn-export" aria-haspopup="menu" aria-expanded="false" aria-controls="export-menu"><span data-i18n>Export</span> ▾</button>
         <div class="menu-list" id="export-menu" role="menu" aria-label="Export" hidden>
@@ -65,6 +66,7 @@
         <button class="btn small" type="button" data-lang="de" aria-pressed="false" lang="de" title="Deutsch">DE</button>
         <button class="btn small" type="button" data-lang="en" aria-pressed="false" lang="en" title="English">EN</button>
       </div>
+      <button class="btn" type="button" id="btn-archive" title="Geräte-Archiv verwalten" data-i18n-attr="title"><span data-i18n>Archiv</span></button>
       <a class="btn" id="btn-help" data-help-link href="help/de.html" target="_blank" rel="noopener" title="Benutzeranleitung (öffnet neuen Tab)" data-i18n-attr="title"><span data-i18n>Hilfe</span></a>
       <button class="btn" type="button" id="btn-about"><span data-i18n>Über</span></button>
       <button class="btn icon" type="button" id="btn-theme" aria-label="Dunkles Design einschalten">☾</button>
@@ -103,6 +105,7 @@
           </p>
           <p class="hint version-line"><span data-app-version></span> · <a data-app-repo href="#" target="_blank" rel="noopener"></a> · Unlicense</p>
         </div>
+        <section class="archive-home" id="archive-home" aria-live="polite"></section>
         <div id="import-error" role="alert"></div>
       </div>
       <div id="workspace" hidden>
@@ -142,6 +145,17 @@
         <button class="btn" value="cancel" type="submit" data-i18n>Abbrechen</button>
         <button class="btn primary" value="ok" type="submit" id="export-ok" data-i18n>Exportieren</button>
       </div>
+    </form>
+  </dialog>
+
+  <dialog id="archive-dialog" aria-labelledby="archive-dialog-title" class="wide">
+    <div id="archive-dialog-body"></div>
+  </dialog>
+
+  <dialog id="archive-manager" aria-label="Geräte-Archiv" data-i18n-attr="aria-label" class="wide">
+    <form method="dialog">
+      <div id="archive-manager-body"></div>
+      <div class="dialog-actions"><button class="btn primary" type="submit" data-i18n>Schließen</button></div>
     </form>
   </dialog>
 
@@ -188,6 +202,13 @@
   <!-- Analyse -->
   <script src="js/analytics/stats.js"></script>
   <script src="js/analytics/downsample.js"></script>
+  <!-- Geräte-Archiv -->
+  <script src="js/archive/hash.js"></script>
+  <script src="js/archive/compare.js"></script>
+  <script src="js/archive/store-mem.js"></script>
+  <script src="js/archive/store-idb.js"></script>
+  <script src="js/archive/archive.js"></script>
+  <script src="js/archive/backup.js"></script>
   <!-- Ansichten (Registry zuerst; weitere Ansichten hier ergänzen) -->
   <script src="js/views/registry.js"></script>
   <script src="js/views/charts.js"></script>
@@ -195,6 +216,7 @@
   <script src="js/views/overview.js"></script>
   <script src="js/views/table.js"></script>
   <script src="js/views/sidebar.js"></script>
+  <script src="js/views/archive.js"></script>
   <!-- Exporte -->
   <script src="js/exporters/oscar-csv.js"></script>
   <script src="js/exporters/stats-export.js"></script>

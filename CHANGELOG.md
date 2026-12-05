@@ -5,8 +5,22 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) · Versioning: 
 
 ## [Unreleased]
 
+## [0.2.0] – 2026-12-05
+
+### Added
+- **Device archive** (opt-in): imported data is kept permanently in the browser (IndexedDB), one archive per device (serial number, product, model). Raw files are stored unmodified, deduplicated by SHA-256 and gzip-compressed where useful.
+- **Incremental import with check report**: every new export is compared day by day and session by session with the archive (new / identical / completed / more complete in archive / conflict). Overlap confirms continuity; gaps, new devices, reset cards and new clock changes are reported. Contradicting serial numbers or damaged core files block the import. Conflicts are decided per entry, both versions are kept and the decision can be changed later.
+- Choices before saving: *Save to archive*, *View only (do not save)*, *Cancel*; already archived exports are recognised.
+- Archive view: all imports merged like one complete card; data table section *Archive / imports* (import history, conflicts and decisions) and a *Source* column for days and sessions.
+- **Backup file** `.atemapnoe` per device (ZIP with original files and manifest) and restore, also into an existing archive or on another computer, with SHA-256 verification.
+- Device list on the start page and in the *Archive* dialog: period, days with usage, detailed nights, imports, storage, last import, backup reminder; rename and delete (confirmed by typing the device name).
+- Parser merges several exports of the same device (STR per day, SCH/SEV/AEV deduplicated, error log united) and checks serial numbers across all files.
+- Synthetic partial exports `demo-data-parts/` and archive tests (`tests/archive-tests.js`, part of `npm test`).
+- User guide chapter “Device archive and incremental import” (DE/EN), new screenshots; archive format documented in `docs/FORMAT.md`.
+
 ### Changed
 - Renamed from astralAPNOE to **atemAPNOE** (program, repository, download file names; display preferences are migrated automatically).
+- Synthetic `.crc` files of the demo data are now deterministic.
 
 ## [0.1.0] – 2026-12-05
 

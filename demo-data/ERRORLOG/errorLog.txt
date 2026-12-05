@@ -1,6 +1,6 @@
-400 END (Line used by the Ringbuffer)                                                             
+300 END (Line used by the Ringbuffer)                                                             
 2025-05-07_00-00-00 TE VAMAIN DEMO_ENTRY_SD_CARD_INSERTED                                         
-2025-06-30_21-46-00 TE VAMAIN DEMO_ENTRY_SETTINGS_SAVED                                           
+2025-06-30_09-00-00 TE VAMAIN DEMO_ENTRY_SETTINGS_SAVED                                           
                                                                                                   
                                                                                                   
                                                                                                   

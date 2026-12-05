@@ -4,7 +4,7 @@
 
 Offline-Browser-App zur Auswertung und Visualisierung der SD-Karten-Daten von ResMed-Beatmungsgeräten – Tageskurven, Langzeit-Statistik, Datentabellen und Exporte (OSCAR-CSV, JSON, CSV, Markdown, PDF). Eine HTML-Datei, per Doppelklick geöffnet: kein Server, keine Installation, kein Konto, kein Netzwerk.
 
-Version **0.1.0** · [Changelog](CHANGELOG.md) · [Benutzeranleitung (DE)](help/de.html) · [User guide (EN)](help/en.html) · Lizenz: [The Unlicense](LICENSE)
+Version **0.2.0** · [Changelog](CHANGELOG.md) · [Benutzeranleitung (DE)](help/de.html) · [User guide (EN)](help/en.html) · Lizenz: [The Unlicense](LICENSE)
 
 > [!WARNING]
 > **Vibecoding-Software – bitte lesen.**
@@ -45,6 +45,19 @@ Die Sprache (Deutsch/Englisch) richtet sich nach dem Browser und lässt sich obe
 Den ganzen Kartenordner (mit Unterordnern) hineinziehen oder per Schaltfläche wählen; einzelne Dateien gehen auch. Alles wird lokal gelesen; was gefunden wurde, zeigt die Datenprüfung.
 
 ![Startseite](docs/screenshots/de/01-start.png)
+
+### Geräte-Archiv (optional)
+
+Das Gerät hebt Detailnächte nur begrenzt auf. Mit dem **Geräte-Archiv** bewahrt atemAPNOE jeden Import dauerhaft in diesem Browser auf (IndexedDB) – ein Archiv je Gerät, erkannt an Seriennummer, Produkt und Modell. Jeder neuere Export von der Karte **ergänzt** das Archiv:
+
+- Bevor etwas gespeichert wird, vergleicht ein **Prüfbericht** jeden Tag und jede Session mit dem Archiv: *neu*, *identisch (bestätigt)*, *vervollständigt* (ein Tag, der beim vorigen Export noch lief), *im Archiv vollständiger* (älterer Export – nichts wird überschrieben) oder *Widerspruch*. Mindestens ein identischer Tag oder eine identische Session belegt, dass der Export wirklich an das Archiv anschließt; eine Lücke, ein neues Gerät oder eine zurückgesetzte Karte muss bestätigt werden.
+- Widersprüchliche Seriennummern oder beschädigte Kerndateien **blockieren** den Import. Echte Widersprüche entscheiden Sie je Eintrag (Archiv behalten / neuen Stand verwenden); beide Fassungen bleiben gespeichert, die Entscheidung ist später änderbar.
+- Rohdateien werden unverändert und per SHA-256 dedupliziert gespeichert (gzip, wo es sich lohnt). Beim Öffnen werden alle Importe wie eine vollständige Karte zusammengeführt; die Daten-Tabelle zeigt den Importverlauf und die Quelle jedes Tages und jeder Session.
+- **Sicherungsdatei** `.atemapnoe` je Gerät (gewöhnliches ZIP mit den Originaldateien und einem Manifest) – übersteht das Löschen der Browserdaten und erlaubt den Umzug auf einen anderen Rechner; die Wiederherstellung mischt mit derselben Prüfung ein.
+
+![Prüfbericht: Der Export ergänzt das Archiv](docs/screenshots/de/15-archive-preview.png)
+
+![Geräte-Archiv auf der Startseite](docs/screenshots/de/14-archive-home.png)
 
 ### Tagesansicht
 
@@ -116,7 +129,8 @@ Oberfläche auf Deutsch und Englisch, jederzeit umschaltbar; Exporte folgen der 
 ## Datenschutz
 
 - 100 % lokal: kein Server, kein CDN, keine Webfonts, keine Analyse. Eine Content-Security-Policy (`connect-src 'none'`) sperrt Netzwerkzugriffe; die automatischen Tests prüfen, dass der Code keine Netzwerk-APIs enthält.
-- Daten liegen nur im Arbeitsspeicher und sind beim Schließen des Tabs weg. Nur Anzeige-Einstellungen (Sprache, Farbschema, Kurven) werden im `localStorage` gespeichert.
+- Ohne Archiv liegen Daten nur im Arbeitsspeicher und sind beim Schließen des Tabs weg. Nur Anzeige-Einstellungen (Sprache, Farbschema, Kurven) werden im `localStorage` gespeichert.
+- Das Geräte-Archiv ist **freiwillig**. Es liegt **unverschlüsselt** im Browserprofil (IndexedDB) auf diesem Rechner; Chrome teilt diesen Speicher zwischen allen `file://`-Seiten. Sicherungsdateien enthalten alle Gesundheitsdaten und die Seriennummer – sicher aufbewahren.
 - Seriennummer, Diagnose und Körpergröße sind in der Oberfläche maskiert und standardmäßig von Exporten ausgeschlossen.
 - Die Demodaten und alle Screenshots in diesem Repository sind synthetisch.
 
@@ -130,10 +144,12 @@ js/core/              Version, i18n, Hilfsfunktionen, State-Bus, Farbschema
 js/i18n/en.js         englisches Wörterbuch (der deutsche Text ist der Schlüssel)
 js/parser/            EDF/EDF+, .tgt, Fehlerprotokoll, Kartenmodell
 js/analytics/         Statistik, Downsampling
-js/views/             Tagesansicht, Langzeit, Tabelle, Seitenleiste, Diagramme
+js/archive/           Geräte-Archiv: Prüfsummen, Vergleich, IndexedDB-/Speicher-Ablage, Sicherung (ZIP)
+js/views/             Tagesansicht, Langzeit, Tabelle, Seitenleiste, Diagramme, Archiv-Oberfläche
 js/exporters/         OSCAR-CSV, JSON/CSV/Markdown, PDF
 help/                 Benutzeranleitungen (de, en)
 demo-data/            synthetische Beispielkarte
+demo-data-parts/      synthetische Teil-Exporte für das Archiv (älter, anderes Gerät, verändert, Karte zurückgesetzt)
 tools/                Demodaten-Generator, Screenshots, Versionsprüfung
 tests/                Tests gegen die Demodaten
 ```
@@ -143,7 +159,7 @@ tests/                Tests gegen die Demodaten
 Für die Werkzeuge wird Node.js ≥ 18 benötigt (nicht für die Nutzung der App).
 
 ```sh
-npm test                 # Parser, Statistik, Exporte, Übersetzungen, Datenschutzprüfungen (Demodaten)
+npm test                 # Parser, Statistik, Exporte, Übersetzungen, Datenschutzprüfungen, Archiv-Zusammenführung (Demodaten)
 npm run demo             # demo-data/ und tests/demo-expected.json neu erzeugen
 npm install && npx playwright install chromium
 npm run screenshots      # docs/screenshots/{de,en} neu erzeugen

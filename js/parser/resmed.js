@@ -71,7 +71,7 @@
   function newModel() {
     return {
       createdAt: new Date().toISOString(),
-      device: { product: null, model: null, serial: null, machineId: null, versionId: null, formatGeneration: null, fsVersion: null, serialsInEdf: [] },
+      device: { product: null, model: null, serial: null, machineId: null, versionId: null, formatGeneration: null, fsVersion: null, serialsInEdf: [], identityIssues: [] },
       settings: { common: null, programs: [], history: [], clockChanges: [] },
       sessions: [],
       days: new Map(),
@@ -88,12 +88,19 @@
   /**
    * Hauptfunktion. options.onProgress(done, total, label)
    */
-  async function load(entries, { onProgress = () => {} } = {}) {
+  /** Rang einer Quelle (Archiv: Zeitpunkt des Exports); einzelner Import = 0 */
+  const rankOf = e => e?.src?.rank ?? 0;
+  const newer = (a, b) => !a || rankOf(b) >= rankOf(a);
+
+  /**
+   * options.strChoice: { 'YYYY-MM-DD': importId } – welcher STR-Stand je Tag gilt (Archiv, sonst der neueste)
+   */
+  async function load(entries, { onProgress = () => {}, strChoice = null } = {}) {
     const M = newModel();
     // msg: deutscher Text = i18n-Schlüssel (oder RM.i18n.msg-Objekt); Übersetzung erst bei der Anzeige
     const warn = (file, text, level = 'warn', params) => M.warnings.push({ level, file, msg: text, params });
     const crcs = new Map();
-    const groups = { session: new Map(), root: [], ident: null, settings: [], errorlog: null, oneshot: null, fsversion: null };
+    const groups = { session: new Map(), root: [], ident: null, settings: new Map(), errorlog: [], oneshot: null, fsversion: null };
 
     for (const e of entries) {
       const c = classify(e.path);
@@ -110,11 +117,11 @@
           break;
         }
         case 'root-edf': groups.root.push(e); break;
-        case 'ident': groups.ident = e; break;
-        case 'settings': groups.settings.push(e); break;
-        case 'errorlog': groups.errorlog = e; break;
-        case 'errorlog-oneshot': groups.oneshot = e; break;
-        case 'fsversion': groups.fsversion = e; break;
+        case 'ident': if (newer(groups.ident, e)) groups.ident = e; break;
+        case 'settings': { const k = c.base.toLowerCase(); if (newer(groups.settings.get(k), e)) groups.settings.set(k, e); break; }
+        case 'errorlog': groups.errorlog.push(e); break;
+        case 'errorlog-oneshot': if (newer(groups.oneshot, e)) groups.oneshot = e; break;
+        case 'fsversion': if (newer(groups.fsversion, e)) groups.fsversion = e; break;
         case 'ignore': break;
         case 'unsupported': warn(e.path, c.why, 'warn'); break;
         default: warn(e.path, 'Unbekannte Datei – wird ignoriert', 'info');
@@ -140,7 +147,7 @@
     } else warn(null, 'Identification.tgt fehlt – Geräteangaben unvollständig');
 
     const programs = [];
-    for (const e of groups.settings.sort((a, b) => a.cls.base.localeCompare(b.cls.base))) {
+    for (const e of [...groups.settings.values()].sort((a, b) => a.cls.base.localeCompare(b.cls.base))) {
       const buf = await readAll(e);
       const { map } = TGT.parse(U.latin1(new Uint8Array(buf)));
       await checkTgt(e, buf, map);
@@ -150,7 +157,7 @@
         const num = parseInt(/^SettingsInfo(\d*)/i.exec(b)[1] || '1', 10);
         programs.push({ file: e.path, number: num, raw: map, items: TGT.interpret(map) });
       } else if (/^SettingsTargetInfo/i.test(b)) {
-        if (map.SRN && M.device.serial && map.SRN !== M.device.serial) warn(e.path, 'Seriennummer in SettingsTargetInfo weicht von Identification.tgt ab');
+        if (map.SRN && M.device.serial && map.SRN !== M.device.serial) { warn(e.path, 'Seriennummer in SettingsTargetInfo weicht von Identification.tgt ab'); M.device.identityIssues.push('target-serial'); }
         if (!M.device.serial && map.SRN) M.device.serial = map.SRN;
       }
     }
@@ -191,9 +198,14 @@
 
     // ---------------------------------------------------------------- Fehlerprotokoll / Version
     if (groups.fsversion) M.device.fsVersion = (await readText(groups.fsversion)).trim();
-    if (groups.errorlog) {
-      M.errorLog = RM.parser.errorlog.parse(await readText(groups.errorlog));
-      M.errorLog.file = groups.errorlog.path;
+    // Fehlerprotokoll: Ringpuffer; aus mehreren Ständen (Archiv) werden die Einträge vereinigt
+    const logs = groups.errorlog.sort((a, b) => rankOf(a) - rankOf(b));
+    for (const e of logs) {
+      const log = RM.parser.errorlog.parse(await readText(e));
+      if (!M.errorLog) { M.errorLog = log; M.errorLog.file = e.path; continue; }
+      const seen = new Set(M.errorLog.entries.map(x => `${x.t}|${x.message}`));
+      for (const x of log.entries) if (!seen.has(`${x.t}|${x.message}`)) M.errorLog.entries.push({ ...x, position: M.errorLog.entries.length });
+      M.errorLog.header = log.header; M.errorLog.file = e.path;
     }
     if (groups.oneshot) {
       const t = await readText(groups.oneshot);
@@ -235,17 +247,24 @@
     }
 
     // ---------------------------------------------------------------- Root-EDF (STR/SCH/SEV/AEV)
-    for (const e of groups.root) {
+    // Mehrere Stände (Archiv): STR je Tag auswählen, Protokolle vereinigen (Duplikate entfernen)
+    const strList = [];
+    const seenAnn = new Set();
+    for (const e of groups.root.sort((a, b) => rankOf(a) - rankOf(b))) {
       const r = await parseEdfFull(e);
       await tick(e.cls.base);
       if (!r) continue;
       const type = e.cls.type;
-      if (type === 'STR') M.str = parseStr(r.buf, r.hdr, e.path);
+      if (r.hdr.start != null) { M.logStarts = M.logStarts || {}; M.logStarts[type] = Math.min(M.logStarts[type] ?? Infinity, r.hdr.start); }
+      if (type === 'STR') strList.push({ str: parseStr(r.buf, r.hdr, e.path), src: e.src || null, rank: rankOf(e) });
       else {
         const { events } = EP.parseAnnotations(r.buf, r.hdr);
         for (const ev of events) {
           if (ev.text === 'Recording starts' || ev.text === 'Recording ends') continue;
           const t = r.hdr.start + ev.onset * 1000;
+          const annKey = `${type}|${t}|${ev.text}`;
+          if (seenAnn.has(annKey)) continue;
+          seenAnn.add(annKey);
           const kv = EP.splitKeyValues(ev.text);
           if (type === 'SCH') {
             if (kv.key === 'Time' && kv.values.length === 2) {
@@ -268,6 +287,8 @@
       }
     }
     M.deviceEvents.sort((a, b) => a.t - b.t);
+    M.settings.history.sort((a, b) => a.t - b.t);
+    M.str = mergeStr(strList, strChoice);
 
     // ---------------------------------------------------------------- Sessions
     const ids = [...groups.session.keys()].sort();
@@ -376,8 +397,9 @@
 
     // ---------------------------------------------------------------- Konsistenz
     const serials = new Set(M.device.serialsInEdf);
-    if (serials.size > 1) warn(null, 'Mischexport: {n} verschiedene Seriennummern in den EDF-Dateien', 'warn', { n: serials.size });
-    if (M.device.serial && serials.size && !serials.has(M.device.serial)) warn(null, 'Seriennummer der EDF-Dateien passt nicht zu Identification.tgt');
+    if (serials.size > 1) { warn(null, 'Mischexport: {n} verschiedene Seriennummern in den EDF-Dateien', 'warn', { n: serials.size }); M.device.identityIssues.push('mixed-serials'); }
+    if (M.device.serial && serials.size && !serials.has(M.device.serial)) { warn(null, 'Seriennummer der EDF-Dateien passt nicht zu Identification.tgt'); M.device.identityIssues.push('edf-serial'); }
+    M.device.edfSerials = [...serials];
     if (!M.device.serial && serials.size) M.device.serial = [...serials][0];
     delete M.device.serialsInEdf;
     if (!M.str) warn(null, 'STR.edf fehlt – keine Tageszusammenfassungen (Langzeitstatistik nur aus Sessions)');
@@ -391,6 +413,35 @@
   }
 
   // ===================================================================== STR (Tagesrecords)
+  /** STR-Stände zusammenführen: je Nutzungstag genau ein Record (Wahl laut strChoice, sonst der neueste Stand) */
+  function mergeStr(list, choice) {
+    if (!list.length) return null;
+    if (list.length === 1 && !choice) return list[0].str;
+    const byDay = new Map();
+    for (const { str, src, rank } of list) {
+      for (const rec of str.records) {
+        const cand = { rec: { ...rec, source: src?.importId ?? null }, rank, importId: src?.importId ?? null };
+        const cur = byDay.get(rec.day);
+        const wanted = choice?.[rec.day];
+        // Vorrang: ausdrücklich gewählter Stand, dann der neueste
+        const score = c => [wanted != null && c.importId === wanted ? 1 : 0, c.rank];
+        const [ca, ra] = score(cand), [cb, rb] = cur ? score(cur) : [-1, -Infinity];
+        if (ca > cb || (ca === cb && ra >= rb)) byDay.set(rec.day, cand);
+      }
+    }
+    const records = [...byDay.values()].map(c => c.rec).sort((a, b) => a.day.localeCompare(b.day));
+    records.forEach((r, i) => { r.index = i; });
+    const newest = list.reduce((a, b) => (b.rank >= a.rank ? b : a));
+    return { file: newest.str.file, records, channels: newest.str.channels, sources: list.map(l => l.str.file) };
+  }
+
+  /** schnelle 53-Bit-Signatur (FNV-1a-Variante) über die Rohwerte eines Records – für den Vergleich gleicher Tage */
+  function sigOf(raw) {
+    let h1 = 0x811c9dc5, h2 = 0x01000193;
+    for (let i = 0; i < raw.length; i++) { const v = raw[i] & 0xffff; h1 = Math.imul(h1 ^ v, 16777619); h2 = Math.imul(h2 ^ (v + i), 2246822519); }
+    return ((h2 >>> 0) & 0x1fffff).toString(16).padStart(6, '0') + (h1 >>> 0).toString(16).padStart(8, '0');
+  }
+
   function parseStr(buf, hdr, file) {
     const sigs = hdr.signals;
     const idx = Object.fromEntries(sigs.map((s, i) => [STR_ALIASES[s.label] || s.label, i]));
@@ -417,7 +468,7 @@
       }
       const maskMin = metrics.maskDuration || 0;
       records.push({
-        index: r, day: U.utilDay(windowStart + 1000), windowStart, intervals, metrics,
+        index: r, day: U.utilDay(windowStart + 1000), windowStart, intervals, metrics, sig: sigOf(raw),
         used: maskMin > 0 || intervals.length > 0,
         usageS: maskMin * 60,
         modeLabel: metrics.operatingMode != null ? (TGT.MODE[metrics.operatingMode] ?? `Code ${metrics.operatingMode}`) : null,
@@ -499,5 +550,7 @@
     return [...list].map(f => ({ path: f.webkitRelativePath || f.relPath || f.name, file: f }));
   }
 
-  RM.parser.resmed = { load, loadWaveforms, classify, entriesFromFileList, EVENT_TYPES, STR_ALIASES, BREATH_KEYS };
+  // Bei Änderungen an der Auswertung erhöhen (ungültig machen abgeleiteter Daten im Archiv)
+  const PARSER_VERSION = 2;
+  RM.parser.resmed = { load, loadWaveforms, classify, entriesFromFileList, EVENT_TYPES, STR_ALIASES, BREATH_KEYS, PARSER_VERSION };
 })(typeof globalThis !== 'undefined' ? globalThis : window);

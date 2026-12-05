@@ -6,7 +6,9 @@
  * Patientendaten. Die Seriennummer ist ein offensichtlicher Platzhalter; Diagnose und Körpergröße
  * fehlen bewusst.
  *
- * Aufruf:  node tools/make-demo-data.js [zielordner]     (Standard: ./demo-data)
+ * Aufruf:  node tools/make-demo-data.js
+ * Schreibt demo-data/ (vollständiger Export „B“ am Tag 60) und demo-data-parts/ (ältere bzw. abweichende
+ * Teil-Exporte desselben Datensatzes für die Archiv- und Ergänzungstests, siehe unten).
  * Ergebnis: STR/SCH/SEV/AEV.edf, Identification.tgt, SETTINGS/*.tgt, DATALOG/<datum>/*_{BRF,BRP,EVE,BBB,SAD}.edf,
  *           ERRORLOG/*, zugehörige .crc; Sollwerte für die Tests in tests/demo-expected.json.
  */
@@ -15,11 +17,16 @@ const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
 
-const OUT = path.resolve(process.argv[2] || path.join(__dirname, '..', 'demo-data'));
+const ROOT = path.join(__dirname, '..');
 const SERIAL = '000000000000012345';          // Platzhalter, offensichtlich nicht echt
+const OTHER_SERIAL = '000000000000067890';    // zweites (fiktives) Gerät für die Archivtests
+let OUT = path.join(ROOT, 'demo-data');        // aktuelles Ausgabeverzeichnis (je Export)
+let curSerial = SERIAL;
 const DAYS = 60;                               // Länge der Tagesstatistik (STR)
 const FIRST_DAY = Date.UTC(2025, 4, 2);        // 2025-05-02 (Nutzungstag des ersten STR-Records)
-const DETAIL_NIGHTS = 4;                       // die letzten N genutzten Nächte bekommen Detaildaten
+const DETAIL_NIGHTS = 4;                       // die letzten N genutzten Nächte bekommen Detaildaten (Export B)
+const EARLY_NIGHTS = 2;                        // zusätzliche Detailnächte vor Tag 38, nur im älteren Teil-Export A
+const A_LAST = 39;                             // Export A: letzter STR-Tag (Index), noch laufend
 const UNUSED = new Set([9, 23, 41]);           // Tage ohne Nutzung (Index)
 const SPLIT_NIGHT = 1;                         // diese Detailnacht (0-basiert) hat zwei Sessions
 
@@ -54,7 +61,7 @@ function writeEdf(file, { start, recordDuration, plus = false, signals, records 
   let h = '';
   h += field('0', 8);
   h += field('X X X X', 80);
-  h += field(`Startdate ${pad(d.getUTCDate())}-${MON[d.getUTCMonth()]}-${d.getUTCFullYear()} X X X SRN=${SERIAL}  MID=27  VID=9`, 80);
+  h += field(`Startdate ${pad(d.getUTCDate())}-${MON[d.getUTCMonth()]}-${d.getUTCFullYear()} X X X SRN=${curSerial}  MID=27  VID=9`, 80);
   h += field(`${pad(d.getUTCDate())}.${pad(d.getUTCMonth() + 1)}.${pad(d.getUTCFullYear() % 100)}`, 8);
   h += field(`${pad(d.getUTCHours())}.${pad(d.getUTCMinutes())}.${pad(d.getUTCSeconds())}`, 8);
   h += field(hdrBytes, 8);
@@ -73,8 +80,8 @@ function writeEdf(file, { start, recordDuration, plus = false, signals, records 
   records.forEach((rec, r) => { for (let i = 0; i < sumNr; i++) body.writeInt16LE(rec[i] | 0, (r * sumNr + i) * 2); });
   const buf = Buffer.concat([Buffer.from(h, 'latin1'), body]);
   writeFile(file, buf);
-  // EDF-.crc: Verfahren unbekannt – 8 Byte Platzhalter
-  const crc = Buffer.alloc(8); for (let i = 0; i < 8; i++) crc[i] = Math.floor(rnd() * 256);
+  // EDF-.crc: Verfahren unbekannt – 8 Byte Platzhalter (deterministisch aus dem Inhalt, verbraucht keinen Zufall)
+  const crc = Buffer.alloc(8); crc.writeUInt32LE(crc32(buf)); crc.writeUInt32LE(crc32(buf.subarray(256)), 4);
   writeFile(file.replace(/\.edf$/i, '.crc'), crc);
 }
 
@@ -117,7 +124,7 @@ function writeTgt(rel, pairs) {
   const c = Buffer.alloc(4); c.writeUInt32LE(crc32(txt)); writeFile(rel.replace(/\.tgt$/, '.crc'), c);
 }
 
-/* ================================================================== Nutzungsplan */
+/* ================================================================== Nutzungsplan („Wahrheit“ über alle 60 Tage) */
 const hex = v => Math.round(v).toString(16).toUpperCase();
 const SET = { ipapMax: 20, epapMin: 5, epapMax: 11, psMin: 3, psMax: 10, targetVa: 4.5, backupRate: 14, riseMs: 300, fallMs: 200, tiMin: 0.5, tiMax: 1.6 };
 
@@ -136,17 +143,22 @@ for (let i = 0; i < DAYS; i++) {
   } else intervals.push({ start: s, end: s + durMin * 60000 });
   plan.push({ key, windowStart, used: true, intervals });
 }
-// Detailnächte: die letzten genutzten Tage; eine davon mit erzwungener Zwei-Session-Nacht
-const detailIdx = plan.map((p, i) => (p.used ? i : -1)).filter(i => i >= 0).slice(-DETAIL_NIGHTS);
-detailIdx.forEach((i, n) => {
+const usedIdx = plan.map((p, i) => (p.used ? i : -1)).filter(i => i >= 0);
+const lateIdx = usedIdx.slice(-DETAIL_NIGHTS);                                   // Detailnächte im aktuellen Export (B)
+const earlyIdx = usedIdx.filter(i => i < A_LAST - 1).slice(-EARLY_NIGHTS);        // Detailnächte, die nur Export A noch enthält
+function shapeDetail(i, capMin, split) {
   const p = plan[i];
-  const s = p.intervals[0].start, e = Math.min(p.intervals[p.intervals.length - 1].end, s + 375 * 60000);   // max. 6¼ h (Dateigröße im Repo)
-  if (n === SPLIT_NIGHT) {
+  const s = p.intervals[0].start, e = Math.min(p.intervals[p.intervals.length - 1].end, s + capMin * 60000);   // Länge begrenzt (Dateigröße im Repo)
+  if (split) {
     const a = Math.round((e - s) / 60000 * 0.45), gap = 9;
     p.intervals = [{ start: s, end: s + a * 60000 }, { start: s + (a + gap) * 60000, end: e }];
   } else p.intervals = [{ start: s, end: e }];
   p.detail = true;
-});
+}
+lateIdx.forEach((i, n) => shapeDetail(i, 375, n === SPLIT_NIGHT));
+earlyIdx.forEach(i => shapeDetail(i, 180, false));
+// Export A wurde in der Nacht von Tag A_LAST gezogen: dieser Tag ist darin noch nicht abgeschlossen
+const A_EXPORT_AT = plan[A_LAST].intervals[0].start + 150 * 60000;
 
 /* ================================================================== Atemzüge, Ereignisse, Wellenformen */
 function simulateSession(start, durS, ahiTarget) {
@@ -157,7 +169,6 @@ function simulateSession(start, durS, ahiTarget) {
   const nA = Math.max(0, Math.round(nEv * uni(0.03, 0.12)));
   const taken = [];
   const place = minGap => { for (let k = 0; k < 200; k++) { const t = round(uni(240, durS - 120), 1); if (taken.every(x => Math.abs(x - t) > minGap)) { taken.push(t); return t; } } return null; };
-  // Cluster: Ereignisse häufen sich in REM-artigen Phasen
   for (let k = 0; k < nEv - nA; k++) { const t = place(35); if (t != null) events.push({ type: 'Hypopnea', onset: t, dur: 0 }); }
   for (let k = 0; k < nA; k++) { const t = place(60); if (t != null) events.push({ type: 'Apnea', onset: t, dur: Math.round(uni(10, 18)) }); }
   events.sort((a, b) => a.onset - b.onset);
@@ -221,53 +232,21 @@ function simulateSession(start, durS, ahiTarget) {
   return { breaths, events, flow, pres, rate };
 }
 
-/* ================================================================== Schreiben */
-fs.rmSync(OUT, { recursive: true, force: true });
-fs.mkdirSync(OUT, { recursive: true });
-
-const expected = { generator: 'tools/make-demo-data.js', serial: SERIAL, days: DAYS, usedDays: 0, sessions: 0, events: { A: 0, H: 0 }, breaths: 0, detailDays: [], ahiByDay: {} };
-const sessions = [];
-
-detailIdx.forEach(i => {
+const allSessions = [];
+for (const i of [...earlyIdx, ...lateIdx]) {
   const p = plan[i];
   const ahiTarget = uni(4, 16);
   p.ev = { A: 0, H: 0 }; p.breaths = [];
   for (const iv of p.intervals) {
     const durS = (iv.end - iv.start) / 1000;
     const sim = simulateSession(iv.start, durS, ahiTarget);
-    sessions.push({ day: p.key, start: iv.start, durS, ...sim });
+    allSessions.push({ dayIdx: i, day: p.key, start: iv.start, durS, ...sim });
     for (const e of sim.events) p.ev[e.type === 'Apnea' ? 'A' : 'H']++;
     p.breaths.push(...sim.breaths);
   }
-});
-
-for (const s of sessions) {
-  const id = `${ymd(s.start)}_${hms(s.start)}`;
-  const dir = `DATALOG/${ymd(s.start)}`;
-  const nrec = Math.ceil(s.durS / 60);
-  const per = 60 * s.rate;
-  // BRF (Fluss) / BRP (Druck): 60-s-Records, nach dem Ende mit Nullen aufgefüllt (wie das Gerät)
-  const wave = (data, sig) => Array.from({ length: nrec }, (_, r) => { const rec = new Int16Array(per); for (let k = 0; k < per; k++) { const i = r * per + k; rec[k] = i < data.length ? dig(sig, data[i]) : 0; } return rec; });
-  const flowSig = { label: 'Flow', unit: 'l/min', physMin: -110, physMax: 260, digMin: -11000, digMax: 26000, nr: per, transducer: '1', prefilter: 'No Filter' };
-  const presSig = { label: 'Pressure', unit: 'cmH20', physMin: 0, physMax: 50, digMin: 0, digMax: 5000, nr: per, transducer: '1', prefilter: 'No Filter' };
-  writeEdf(`${dir}/${id}_BRF.edf`, { start: s.start, recordDuration: '60.0', signals: [flowSig], records: wave(s.flow, flowSig) });
-  writeEdf(`${dir}/${id}_BRP.edf`, { start: s.start, recordDuration: '60.0', signals: [presSig], records: wave(s.pres, presSig) });
-  // SAD: kein Oximeter → −1 (Sentinel)
-  const pulse = { label: 'Pulse', unit: 'bpm', physMin: 18, physMax: 300, digMin: 18, digMax: 300, nr: 60, transducer: '1', prefilter: 'No Filter' };
-  const sao2 = { label: 'SaO2', unit: '%', physMin: 40, physMax: 100, digMin: 40, digMax: 100, nr: 60, transducer: '2', prefilter: 'No Filter' };
-  writeEdf(`${dir}/${id}_SAD.edf`, { start: s.start, recordDuration: '60.0', signals: [pulse, sao2], records: Array.from({ length: nrec }, () => new Int16Array(120).fill(-1)) });
-  // EVE: Ereignisse mit Dauer
-  writeAnnotations(`${dir}/${id}_EVE.edf`, s.start, [...s.events.map(e => [e.type, e.onset, e.dur]), ['Recording ends', s.durS, 0]], 20);
-  // BBB: ein Record je Atemzug mit allen Werten
-  const f = (v, w, d) => (d ? v.toFixed(d) : String(Math.round(v))).padStart(w, '0');
-  const bb = s.breaths.map(b => [[`Trig:${b.Trig}`, `Cycle:${b.Cycle}`, `PS:${f(b.PS, 4, 1)}`, `Leak:${f(b.Leak, 3)}`, `TiVol:${f(b.TiVol, 4)}`, `MinVol:${f(b.MinVol, 4, 1)}`,
-    `EPAP:${f(b.EPAP, 4, 1)}`, `RR:${f(b.RR, 2)}`, `Ti:${f(b.Ti, 5, 2)}`, `TE:${f(b.TE, 5, 2)}`, 'O2:000', `IE:${b.IE.toFixed(2)}`, `AMV:${f(b.AMV, 4, 1)}`], b.onset, 0]);
-  writeAnnotations(`${dir}/${id}_BBB.edf`, s.start, [...bb, ['Recording ends', s.durS, 0]], 66);
-  expected.sessions++;
-  expected.breaths += s.breaths.length;
 }
 
-/* ---------------------------------------------------------------- STR.edf (Tagesrecords) */
+/* ---------------------------------------------------------------- STR-Signale und Tageswerte */
 const STR_SIGS = [
   ['onTime', 'min', 0, 1439, 0, 1439, 40], ['offTime', 'min', 0, 1439, 0, 1439, 40], ['numberOfMaskEven', '', 0, 255, 0, 255], ['maskDuration', 'min', 0, 1440, 0, 1440],
   ['operatingMode', '', 0, 5, 0, 5], ['usedMask', '', 0, 5, 0, 5], ['respRate', 'bpm', 5, 60, 5, 60], ['startPressure', 'cmH2O', 4, 20, 20, 100], ['cpapPressure', 'cmH2O', 4, 20, 20, 100],
@@ -287,19 +266,18 @@ const sumNr = strSigs.reduce((a, s) => a + s.nr, 0);
 
 const STAT_LIKE = /^(leak|ps\d|psM|rr\d|rrM|tv|mv|va|ipp|epp|ie\d|ieM|ti5|tiMedian|ti95|tiMaxSt|ahi|ai$|triggerRatio|cycleRatio|respRate)/;
 const q = (arr, p) => { const s = arr.filter(v => v != null && isFinite(v)).sort((a, b) => a - b); if (!s.length) return null; const i = (s.length - 1) * p, lo = Math.floor(i), hi = Math.ceil(i); return s[lo] + (s[hi] - s[lo]) * (i - lo); };
-const strRecords = plan.map(p => {
-  const rec = new Int16Array(sumNr);
-  let off = 0;
+
+// Tageswerte einmal berechnen (Zufall wird genau einmal verbraucht) – alle Exporte nutzen dieselben Werte
+const dayMetrics = plan.map(p => {
   const m = {};
   if (p.used) {
     const maskMin = p.intervals.reduce((a, iv) => a + (iv.end - iv.start) / 60000, 0);
     m.maskDuration = maskMin; m.numberOfMaskEven = p.intervals.length * 2;
     let A, H;
     if (p.detail) { A = p.ev.A; H = p.ev.H; } else { const ahi = clamp(gauss(9, 3.5), 1, 25); H = Math.round(ahi * maskMin / 60 * 0.95); A = Math.round(ahi * maskMin / 60 * 0.05); }
-    m.ahi = (A + H) / (maskMin / 60); m.ai = A / (maskMin / 60);
+    m.ahi = (A + H) / (maskMin / 60); m.ai = A / (maskMin / 60); m._A = A; m._H = H;
     const br = p.detail ? p.breaths : null;
-    const series = (k, f) => (br ? br.map(f) : null);
-    const stat4 = (g, gen, f) => { const s = series(g, f)?.filter(v => v != null); const vals = s ? [q(s, 0.05), q(s, 0.5), q(s, 0.95), Math.max(...s)] : gen(); ['5', 'Median', '95', 'Max'].forEach((x, i) => { m[`${g}${x}`] = vals[i]; }); };
+    const stat4 = (g, gen, f) => { const s = br ? br.map(f).filter(v => v != null) : null; const vals = s ? [q(s, 0.05), q(s, 0.5), q(s, 0.95), Math.max(...s)] : gen(); ['5', 'Median', '95', 'Max'].forEach((x, i) => { m[`${g}${x}`] = vals[i]; }); };
     const synth = (med, sd, lo, hi) => () => { const md = clamp(gauss(med, sd), lo, hi); return [md * 0.8, md, md * 1.25, md * 1.45]; };
     stat4('leak', () => { const md = clamp(gauss(2.5, 1.5), 0, 20); return [0, md, clamp(md + gauss(9, 5), md, 60), clamp(md + gauss(25, 8), md, 100)]; }, b => b.Leak);
     stat4('ps', synth(5.5, 0.8, 3, 10), b => b.PS);
@@ -315,16 +293,26 @@ const strRecords = plan.map(p => {
     m.triggerRatioSpon = br ? 100 * br.filter(b => b.Trig === 1).length / br.length : clamp(gauss(89, 3), 70, 99);
     m.cycleRatioSpont = br ? 100 * br.filter(b => b.Cycle === 1).length / br.length : clamp(gauss(86, 4), 70, 99);
     m.respRate = Math.round(m.rrMedian);
-    // Nutzungsintervalle in Minuten ab Fensterbeginn (12:00)
-    p.intervals.forEach((iv, k) => { rec[k] = Math.round((iv.start - p.windowStart) / 60000); rec[40 + k] = Math.round((iv.end - p.windowStart) / 60000); });
-    expected.usedDays++;
-    if (p.detail) { expected.detailDays.push(p.key); expected.events.A += A; expected.events.H += H; expected.ahiByDay[p.key] = round(m.ahi, 1); }
   } else { m.maskDuration = 0; m.numberOfMaskEven = 0; }
-  // Einstellungen (an jedem Tag)
   Object.assign(m, { operatingMode: 4, usedMask: 3, startPressure: 4, cpapPressure: 10, startEPAP: 5, ipap: SET.ipapMax, epap: SET.epapMin, alveolarMinVol: SET.targetVa,
     ivapsRespRate: SET.backupRate, minPressSupport: SET.psMin, maxPressSupport: SET.psMax, tiMin: SET.tiMin, tiMax: SET.tiMax, riseTime: SET.riseMs, fallTime: SET.fallMs,
     triggerSens: 2, cycleSens: 2, ti: 1.2, autoEPAPEnable: 1, minAutoEPAP: SET.epapMin, maxAutoEPAP: SET.epapMax, hiPrsAlarmEn: 1, hiPrsAlarm: 30, patientHeight: null });
-  off = 80;
+  return m;
+});
+
+/** STR-Record eines Tages; exportAt kürzt einen noch laufenden Tag, mod verändert Werte (Manipulationstest) */
+function strRecord(i, exportAt, mod) {
+  const p = plan[i];
+  const m = { ...dayMetrics[i], ...(mod || {}) };
+  let intervals = p.intervals;
+  if (exportAt != null && p.used && intervals[intervals.length - 1].end > exportAt) {
+    intervals = intervals.filter(iv => iv.start < exportAt).map(iv => ({ start: iv.start, end: Math.min(iv.end, exportAt) }));
+    m.maskDuration = intervals.reduce((a, iv) => a + (iv.end - iv.start) / 60000, 0);
+    m.numberOfMaskEven = intervals.length * 2 - 1;                    // Maske noch auf
+  }
+  const rec = new Int16Array(sumNr);
+  if (p.used) intervals.forEach((iv, k) => { rec[k] = Math.round((iv.start - p.windowStart) / 60000); rec[40 + k] = Math.round((iv.end - p.windowStart) / 60000); });
+  let off = 80;
   for (const sig of strSigs.slice(2)) {
     if (/^spO2/.test(sig.label)) rec[off] = 255;                     // kein Oximeter: Sentinel wie im Gerät
     else if (!p.used && STAT_LIKE.test(sig.label)) rec[off] = sig.digMin - 1;   // ungenutzter Tag: keine Statistik
@@ -332,53 +320,129 @@ const strRecords = plan.map(p => {
     off += sig.nr;
   }
   return rec;
-});
-writeEdf('STR.edf', { start: plan[0].windowStart, recordDuration: 86400, signals: strSigs, records: strRecords });
+}
 
-/* ---------------------------------------------------------------- SCH/SEV/AEV */
-const schStart = FIRST_DAY - 86400000 + 18 * 3600000;
-const chg = FIRST_DAY + 20 * 86400000 + 10 * 3600000;
-writeAnnotations('SCH.edf', schStart, [
-  ['IPAP:18.0:20.0', (chg - schStart) / 1000, 0], ['PEEP:5.0:5.0', (chg - schStart) / 1000, 0], ['Pressure_Support:4.0:3.0', (chg - schStart) / 1000, 0],
-  ['Breath_Rise_Time:200:300', (chg - schStart) / 1000 + 5, 0], ['Ti_min:0.6:0.5', (chg - schStart) / 1000 + 5, 0],
-], 50);
-const sevStart = sessions[0].start;
-const sev = [];
-for (const s of sessions) { sev.push(['Mask_On', Math.round((s.start - sevStart) / 1000), 0], ['Mask_Off', Math.round((s.start - sevStart) / 1000 + s.durS), 0]); }
-writeAnnotations('SEV.edf', sevStart, sev, 50);
-const aevStart = FIRST_DAY + 3 * 86400000 + 8 * 3600000;
-writeAnnotations('AEV.edf', aevStart, [['Internal_Battery_Use_On_():0.00', 0, 0], ['Internal_Battery_Use_Off_():0.00', 14, 0]], 50);
+/* ================================================================== Export schreiben */
+function writeSession(s) {
+  const id = `${ymd(s.start)}_${hms(s.start)}`;
+  const dir = `DATALOG/${ymd(s.start)}`;
+  const nrec = Math.ceil(s.durS / 60);
+  const per = 60 * s.rate;
+  // BRF (Fluss) / BRP (Druck): 60-s-Records, nach dem Ende mit Nullen aufgefüllt (wie das Gerät)
+  const wave = (data, sig) => Array.from({ length: nrec }, (_, r) => { const rec = new Int16Array(per); for (let k = 0; k < per; k++) { const i = r * per + k; rec[k] = i < data.length ? dig(sig, data[i]) : 0; } return rec; });
+  const flowSig = { label: 'Flow', unit: 'l/min', physMin: -110, physMax: 260, digMin: -11000, digMax: 26000, nr: per, transducer: '1', prefilter: 'No Filter' };
+  const presSig = { label: 'Pressure', unit: 'cmH20', physMin: 0, physMax: 50, digMin: 0, digMax: 5000, nr: per, transducer: '1', prefilter: 'No Filter' };
+  writeEdf(`${dir}/${id}_BRF.edf`, { start: s.start, recordDuration: '60.0', signals: [flowSig], records: wave(s.flow, flowSig) });
+  writeEdf(`${dir}/${id}_BRP.edf`, { start: s.start, recordDuration: '60.0', signals: [presSig], records: wave(s.pres, presSig) });
+  // SAD: kein Oximeter → −1 (Sentinel)
+  const pulse = { label: 'Pulse', unit: 'bpm', physMin: 18, physMax: 300, digMin: 18, digMax: 300, nr: 60, transducer: '1', prefilter: 'No Filter' };
+  const sao2 = { label: 'SaO2', unit: '%', physMin: 40, physMax: 100, digMin: 40, digMax: 100, nr: 60, transducer: '2', prefilter: 'No Filter' };
+  writeEdf(`${dir}/${id}_SAD.edf`, { start: s.start, recordDuration: '60.0', signals: [pulse, sao2], records: Array.from({ length: nrec }, () => new Int16Array(120).fill(-1)) });
+  writeAnnotations(`${dir}/${id}_EVE.edf`, s.start, [...s.events.map(e => [e.type, e.onset, e.dur]), ['Recording ends', s.durS, 0]], 20);
+  const f = (v, w, d) => (d ? v.toFixed(d) : String(Math.round(v))).padStart(w, '0');
+  const bb = s.breaths.map(b => [[`Trig:${b.Trig}`, `Cycle:${b.Cycle}`, `PS:${f(b.PS, 4, 1)}`, `Leak:${f(b.Leak, 3)}`, `TiVol:${f(b.TiVol, 4)}`, `MinVol:${f(b.MinVol, 4, 1)}`,
+    `EPAP:${f(b.EPAP, 4, 1)}`, `RR:${f(b.RR, 2)}`, `Ti:${f(b.Ti, 5, 2)}`, `TE:${f(b.TE, 5, 2)}`, 'O2:000', `IE:${b.IE.toFixed(2)}`, `AMV:${f(b.AMV, 4, 1)}`], b.onset, 0]);
+  writeAnnotations(`${dir}/${id}_BBB.edf`, s.start, [...bb, ['Recording ends', s.durS, 0]], 66);
+  return id;
+}
 
-/* ---------------------------------------------------------------- .tgt */
-writeTgt('Identification.tgt', [['FGT', '22_STELLAR_150V4'], ['PNA', 'Stellar_150'], ['SID', 'SX000-0000'], ['SRN', SERIAL], ['MID', '1B'], ['VID', '9']]);
-writeTgt('SETTINGS/SettingsTargetInfo.tgt', [['SRN', SERIAL], ['VID', '9']]);
-writeTgt('SETTINGS/SettingsCommonInfo.tgt', [['WPP', 0], ['SST', 0], ['SCF', 1], ['LAN', 1], ['W24', 1], ['WSS', 1], ['FLD', 1], ['AEA', 1], ['YAA', 1], ['RTX', 'Demo'], ['WP1', 'Prog_1'], ['WP2', 'Prog_2']]);
+const fmtLog = ms => `${D(ms).getUTCFullYear()}-${pad(D(ms).getUTCMonth() + 1)}-${pad(D(ms).getUTCDate())}_${pad(D(ms).getUTCHours())}-${pad(D(ms).getUTCMinutes())}-${pad(D(ms).getUTCSeconds())}`;
 const prog = (ipap, ps) => [['MOP', 4], ['MSK', 3], ['IPP', hex(ipap / 0.2)], ['RMP', 0], ['ALV', 1], ['RRT', hex(SET.backupRate - 2)], ['ITT', hex(1.2 / 0.05)], ['ITX', hex(SET.tiMax / 0.05)],
   ['SPT', hex(ps / 0.2)], ['EPP', hex(SET.epapMin / 0.2)], ['VTS', 2], ['VCS', 2], ['ITN', hex(SET.tiMin / 0.05)], ['EPS', hex(5 / 0.2)], ['RST', hex(SET.riseMs)], ['WFT', hex(SET.fallMs)],
   ['IBR', hex(SET.backupRate)], ['WMV', hex(SET.targetVa / 0.1)], ['WPM', hex(SET.psMin / 0.2)], ['WPA', hex(SET.psMax / 0.2)], ['AEE', 1], ['MAP', hex(SET.epapMin / 0.2)], ['XAP', hex(SET.epapMax / 0.2)],
   ['IPC', hex(10 / 0.2)], ['STP', hex(4 / 0.2)], ['HPA', hex(30)], ['NVM', 1]];
-writeTgt('SETTINGS/SettingsInfo.tgt', prog(SET.ipapMax, SET.psMin));
-writeTgt('SETTINGS/SettingsInfo2.tgt', prog(18, 4));
 
-/* ---------------------------------------------------------------- ERRORLOG */
-const line = s => s.padEnd(98, ' ') + '\r\n';
-const last = sessions[sessions.length - 1].start;
-const fmtLog = ms => `${D(ms).getUTCFullYear()}-${pad(D(ms).getUTCMonth() + 1)}-${pad(D(ms).getUTCDate())}_${pad(D(ms).getUTCHours())}-${pad(D(ms).getUTCMinutes())}-${pad(D(ms).getUTCSeconds())}`;
-const logLines = [line('400 END (Line used by the Ringbuffer)'), line(`${fmtLog(FIRST_DAY + 5 * 86400000)} TE VAMAIN DEMO_ENTRY_SD_CARD_INSERTED`),
-  line(`${fmtLog(last - 3600000)} TE VAMAIN DEMO_ENTRY_SETTINGS_SAVED`)];
-while (logLines.length < 1000) logLines.push(line(''));
-writeFile('ERRORLOG/errorLog.txt', Buffer.from(logLines.join(''), 'latin1'));
-writeFile('ERRORLOG/errorLogOneShot.txt', Buffer.from(' '.repeat(10000), 'latin1'));
-writeFile('ERRORLOG/fsversion.txt', Buffer.from('FS000-1204', 'latin1'));
+/**
+ * Schreibt einen kompletten Kartenstand.
+ *  first/last  STR-Tage (Index); first > 0 simuliert eine neu formatierte Karte
+ *  nights      Tage (Index), deren Detaildaten (DATALOG) noch auf der Karte liegen
+ *  exportAt    Zeitpunkt des Exports (Wanduhr) – spätere Einträge fehlen, ein laufender Tag ist gekürzt
+ *  serial      Seriennummer, mods { dayIndex: { feld: wert } } verändert Tageswerte
+ */
+function writeExport(dir, { first = 0, last = DAYS - 1, nights = [], exportAt = Infinity, serial = SERIAL, mods = {}, note = '' }) {
+  OUT = dir; curSerial = serial; fileCount = 0;
+  fs.rmSync(OUT, { recursive: true, force: true });
+  fs.mkdirSync(OUT, { recursive: true });
+  const sessions = allSessions.filter(s => nights.includes(s.dayIdx));
+  const ids = sessions.map(writeSession);
 
-writeFile('README.txt', Buffer.from(
-  'SYNTHETIC DEMO DATA / SYNTHETISCHE DEMODATEN\r\n\r\n'
-  + 'Generated by tools/make-demo-data.js (atemAPNOE). All values are invented. No real patient data.\r\n'
-  + 'Erzeugt von tools/make-demo-data.js (atemAPNOE). Alle Werte sind erfunden. Keine echten Patientendaten.\r\n', 'latin1'));
-expected.files = fileCount;
-expected.period = { from: plan[0].key, to: plan[plan.length - 1].key };
-// Sollwerte liegen bei den Tests, nicht im Datenordner (der Parser soll nur Gerätedateien sehen)
-const EXP = path.join(__dirname, '..', 'tests', 'demo-expected.json');
-if (!process.argv[2]) fs.writeFileSync(EXP, JSON.stringify(expected, null, 2) + '\n');
-const size = (function du(p) { return fs.statSync(p).isDirectory() ? fs.readdirSync(p).reduce((a, f) => a + du(path.join(p, f)), 0) : fs.statSync(p).size; })(OUT);
-console.log(`Demodaten: ${OUT}\n  ${expected.files} Dateien, ${(size / 1e6).toFixed(1)} MB, ${expected.sessions} Sessions, ${expected.breaths} Atemzüge, ${expected.events.A} A + ${expected.events.H} H, ${expected.usedDays}/${DAYS} Tage genutzt`);
+  const recs = [];
+  for (let i = first; i <= last; i++) recs.push(strRecord(i, i === last && isFinite(exportAt) ? exportAt : null, mods[i]));
+  writeEdf('STR.edf', { start: plan[first].windowStart, recordDuration: 86400, signals: strSigs, records: recs });
+
+  const cardStart = first === 0 ? FIRST_DAY - 86400000 + 18 * 3600000 : plan[first].windowStart - 6 * 3600000;
+  const chg = FIRST_DAY + 20 * 86400000 + 10 * 3600000;
+  const sch = [['IPAP:18.0:20.0', 0], ['PEEP:5.0:5.0', 0], ['Pressure_Support:4.0:3.0', 0], ['Breath_Rise_Time:200:300', 5], ['Ti_min:0.6:0.5', 5]]
+    .filter(() => chg >= cardStart && chg <= exportAt).map(([t, d]) => [t, (chg - cardStart) / 1000 + d, 0]);
+  writeAnnotations('SCH.edf', cardStart, sch, 50);
+  const sevStart = sessions.length ? sessions[0].start : plan[first].windowStart;
+  writeAnnotations('SEV.edf', sevStart, sessions.flatMap(s => [['Mask_On', Math.round((s.start - sevStart) / 1000), 0], ['Mask_Off', Math.round((s.start - sevStart) / 1000 + s.durS), 0]]), 50);
+  const bat = FIRST_DAY + 3 * 86400000 + 8 * 3600000;
+  const aev = bat >= cardStart && bat <= exportAt ? [['Internal_Battery_Use_On_():0.00', (bat - cardStart) / 1000, 0], ['Internal_Battery_Use_Off_():0.00', (bat - cardStart) / 1000 + 14, 0]] : [];
+  writeAnnotations('AEV.edf', cardStart, aev, 50);
+
+  writeTgt('Identification.tgt', [['FGT', '22_STELLAR_150V4'], ['PNA', 'Stellar_150'], ['SID', 'SX000-0000'], ['SRN', serial], ['MID', '1B'], ['VID', '9']]);
+  writeTgt('SETTINGS/SettingsTargetInfo.tgt', [['SRN', serial], ['VID', '9']]);
+  writeTgt('SETTINGS/SettingsCommonInfo.tgt', [['WPP', 0], ['SST', 0], ['SCF', 1], ['LAN', 1], ['W24', 1], ['WSS', 1], ['FLD', 1], ['AEA', 1], ['YAA', 1], ['RTX', 'Demo'], ['WP1', 'Prog_1'], ['WP2', 'Prog_2']]);
+  writeTgt('SETTINGS/SettingsInfo.tgt', prog(SET.ipapMax, SET.psMin));
+  writeTgt('SETTINGS/SettingsInfo2.tgt', prog(18, 4));
+
+  const line = s => s.padEnd(98, ' ') + '\r\n';
+  const logEntries = [[FIRST_DAY + 5 * 86400000, 'DEMO_ENTRY_SD_CARD_INSERTED'], [FIRST_DAY + 59 * 86400000 + 9 * 3600000, 'DEMO_ENTRY_SETTINGS_SAVED']].filter(([t]) => t <= exportAt);
+  const logLines = [line(`${(logEntries.length + 1) * 100} END (Line used by the Ringbuffer)`), ...logEntries.map(([t, txt]) => line(`${fmtLog(t)} TE VAMAIN ${txt}`))];
+  while (logLines.length < 1000) logLines.push(line(''));
+  writeFile('ERRORLOG/errorLog.txt', Buffer.from(logLines.join(''), 'latin1'));
+  writeFile('ERRORLOG/errorLogOneShot.txt', Buffer.from(' '.repeat(10000), 'latin1'));
+  writeFile('ERRORLOG/fsversion.txt', Buffer.from('FS000-1204', 'latin1'));
+  writeFile('README.txt', Buffer.from(
+    'SYNTHETIC DEMO DATA / SYNTHETISCHE DEMODATEN\r\n\r\n'
+    + 'Generated by tools/make-demo-data.js (atemAPNOE). All values are invented. No real patient data.\r\n'
+    + 'Erzeugt von tools/make-demo-data.js (atemAPNOE). Alle Werte sind erfunden. Keine echten Patientendaten.\r\n'
+    + (note ? `\r\n${note}\r\n` : ''), 'latin1'));
+  const size = (function du(p) { return fs.statSync(p).isDirectory() ? fs.readdirSync(p).reduce((a, f) => a + du(path.join(p, f)), 0) : fs.statSync(p).size; })(OUT);
+  console.log(`  ${path.relative(ROOT, OUT)}: ${fileCount} Dateien, ${(size / 1e6).toFixed(1)} MB, ${sessions.length} Sessions, STR ${plan[first].key} – ${plan[last].key}`);
+  return { files: fileCount, sessionIds: ids, first: plan[first].key, last: plan[last].key, size };
+}
+
+/* ================================================================== Exporte erzeugen */
+console.log('Demodaten (synthetisch):');
+const B = writeExport(path.join(ROOT, 'demo-data'), { nights: lateIdx });
+const PARTS = path.join(ROOT, 'demo-data-parts');
+fs.rmSync(PARTS, { recursive: true, force: true });
+const A = writeExport(path.join(PARTS, 'A-older'), { last: A_LAST, nights: earlyIdx, exportAt: A_EXPORT_AT,
+  note: 'Older export of the same device (day 40 still in progress) / Älterer Export desselben Geräts (Tag 40 noch laufend)' });
+const TAMPER_DAY = 30;
+const Dt = writeExport(path.join(PARTS, 'D-tampered'), { last: A_LAST, exportAt: A_EXPORT_AT, mods: { [TAMPER_DAY]: { ahi: dayMetrics[TAMPER_DAY].ahi + 3 } },
+  note: 'Same as A but one day altered and no detail data / Wie A, aber ein Tag verändert und ohne Detaildaten' });
+const C = writeExport(path.join(PARTS, 'C-other-device'), { last: 9, exportAt: plan[10].windowStart, serial: OTHER_SERIAL,
+  note: 'A different (fictitious) device / Ein anderes (fiktives) Gerät' });
+const E_FIRST = 45;
+const E = writeExport(path.join(PARTS, 'E-card-reset'), { first: E_FIRST, nights: [],
+  note: 'Card formatted before day 46: no overlap with A / Karte vor Tag 46 formatiert: keine Überschneidung mit A' });
+fs.writeFileSync(path.join(PARTS, 'README.txt'),
+  'Synthetic partial exports for the archive tests (tests/archive-tests.js). All values are invented.\n'
+  + 'Synthetische Teil-Exporte für die Archivtests (tests/archive-tests.js). Alle Werte sind erfunden.\n\n'
+  + '  A-older         older export of the demo device (days 1–40, day 40 in progress, 2 detail nights not in demo-data)\n'
+  + '  D-tampered      like A without detail data, one overlapping day altered (conflict)\n'
+  + '  C-other-device  different serial number (must never be mixed)\n'
+  + '  E-card-reset    STR starts at day 46 (card formatted), no overlap with A\n');
+
+/* ---------------------------------------------------------------- Sollwerte */
+const lateDays = lateIdx.map(i => plan[i]);
+const sum = (a, f) => a.reduce((x, y) => x + f(y), 0);
+const lateSessions = allSessions.filter(s => lateIdx.includes(s.dayIdx));
+const expected = {
+  generator: 'tools/make-demo-data.js', serial: SERIAL, days: DAYS, usedDays: usedIdx.length,
+  sessions: lateSessions.length, events: { A: sum(lateDays, p => p.ev.A), H: sum(lateDays, p => p.ev.H) }, breaths: sum(lateSessions, s => s.breaths.length),
+  detailDays: lateDays.map(p => p.key), ahiByDay: Object.fromEntries(lateIdx.map(i => [plan[i].key, round(dayMetrics[i].ahi, 1)])),
+  files: B.files, period: { from: plan[0].key, to: plan[DAYS - 1].key },
+  parts: {
+    otherSerial: OTHER_SERIAL,
+    A: { files: A.files, sessions: A.sessionIds.length, sessionIds: A.sessionIds, first: A.first, last: A.last, inProgressDay: plan[A_LAST].key, detailDays: earlyIdx.map(i => plan[i].key) },
+    D: { files: Dt.files, tamperedDay: plan[TAMPER_DAY].key },
+    C: { files: C.files, first: C.first, last: C.last },
+    E: { files: E.files, first: E.first, last: E.last, gapDaysAfterA: E_FIRST - A_LAST - 1 },
+  },
+};
+fs.writeFileSync(path.join(ROOT, 'tests', 'demo-expected.json'), JSON.stringify(expected, null, 2) + '\n');
+console.log(`  Sollwerte: tests/demo-expected.json (${expected.sessions} Sessions, ${expected.events.A} A + ${expected.events.H} H in demo-data)`);

@@ -4,7 +4,7 @@
 
 Offline browser app to analyse and visualise the SD card data of ResMed ventilators – daily charts, long-term statistics, data tables and exports (OSCAR CSV, JSON, CSV, Markdown, PDF). One HTML file, opened by double-click: no server, no installation, no account, no network.
 
-Version **0.1.0** · [Changelog](CHANGELOG.md) · [User guide (EN)](help/en.html) · [Benutzeranleitung (DE)](help/de.html) · License: [The Unlicense](LICENSE)
+Version **0.2.0** · [Changelog](CHANGELOG.md) · [User guide (EN)](help/en.html) · [Benutzeranleitung (DE)](help/de.html) · License: [The Unlicense](LICENSE)
 
 > [!WARNING]
 > **Vibecoded software – please read.**
@@ -45,6 +45,19 @@ The UI language (German/English) is chosen from your browser and can be switched
 Drop the whole card folder (with subfolders) or pick it via the button; single files work too. All files are read locally; a summary of what was found appears in the data check.
 
 ![Start page](docs/screenshots/en/01-start.png)
+
+### Device archive (optional)
+
+The device keeps detailed nights only for a limited time. Enable the **device archive** and atemAPNOE keeps every import permanently in this browser (IndexedDB) – one archive per device, identified by serial number, product and model. Each newer export from the card **extends** the archive:
+
+- Before anything is stored, a **check report** compares every day and session with the archive: *new*, *identical (confirmed)*, *completed* (a day still in progress at the previous export), *more complete in archive* (older export – nothing is overwritten) or *conflict*. At least one identical day or session proves that the export really continues the archive; a gap, a new device or a reset card must be confirmed.
+- Contradicting serial numbers or damaged core files **block** the import. Real conflicts are decided per entry (keep archive / use new version); both versions are stored and the decision can be changed later.
+- Raw files are stored unmodified and deduplicated by SHA-256 (gzip where it helps). Opening an archive merges all imports like one complete card; the data table shows the import history and the source of every day and session.
+- **Backup file** `.atemapnoe` per device (plain ZIP with the original files and a manifest) to survive clearing browser data or to move to another computer; restore merges with the same checks.
+
+![Check report: the export extends the archive](docs/screenshots/en/15-archive-preview.png)
+
+![Device archive on the start page](docs/screenshots/en/14-archive-home.png)
 
 ### Daily view
 
@@ -116,7 +129,8 @@ German and English UI, switchable at any time; exports follow the UI language (O
 ## Privacy
 
 - 100 % local: no server, no CDN, no web fonts, no analytics. A Content Security Policy (`connect-src 'none'`) blocks network access; the automated tests check that the code contains no network APIs.
-- Data stays in memory only and is gone when you close the tab. Only display preferences (language, theme, charts) are kept in `localStorage`.
+- Without the archive, data stays in memory only and is gone when you close the tab. Only display preferences (language, theme, charts) are kept in `localStorage`.
+- The device archive is **opt-in**. It is stored **unencrypted** in the browser profile (IndexedDB) on this computer; Chrome shares that storage between all `file://` pages. Backup files contain all health data and the serial number – keep them safe.
 - Serial number, diagnosis and body height are masked in the UI and excluded from exports by default.
 - The demo data and all screenshots in this repository are synthetic.
 
@@ -130,10 +144,12 @@ js/core/              version, i18n, utilities, state bus, theme
 js/i18n/en.js         English dictionary (German text is the key)
 js/parser/            EDF/EDF+, .tgt, error log, ResMed card model
 js/analytics/         statistics, downsampling
-js/views/             daily view, overview, table, sidebar, charts
+js/archive/           device archive: hashing, comparison, IndexedDB/memory store, backup (ZIP)
+js/views/             daily view, overview, table, sidebar, charts, archive UI
 js/exporters/         OSCAR CSV, JSON/CSV/Markdown, PDF
 help/                 user guides (de, en)
 demo-data/            synthetic sample card
+demo-data-parts/      synthetic partial exports for the archive (older, other device, tampered, card reset)
 tools/                demo-data generator, screenshots, version check
 tests/                tests against the demo data
 ```
@@ -143,7 +159,7 @@ tests/                tests against the demo data
 Requires Node.js ≥ 18 for the tools (not for using the app).
 
 ```sh
-npm test                 # parser, statistics, exports, translations, privacy checks (demo data)
+npm test                 # parser, statistics, exports, translations, privacy checks, archive merge (demo data)
 npm run demo             # regenerate demo-data/ and tests/demo-expected.json
 npm install && npx playwright install chromium
 npm run screenshots      # regenerate docs/screenshots/{de,en}

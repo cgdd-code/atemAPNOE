@@ -307,3 +307,24 @@ a.btn { text-decoration: none; display: inline-flex; align-items: center; color:
 
 /* hidden-Attribut hat immer Vorrang vor display-Regeln der Komponenten */
 [hidden] { display: none !important; }
+
+/* ------------------------------------------------------------- Geräte-Archiv */
+dialog.wide { width: min(860px, 94vw); max-height: 90vh; }
+#archive-dialog-body { padding: 20px 22px; overflow: auto; }
+dialog .kv { grid-template-columns: max-content 1fr; }
+dialog .kv dd { text-align: left; }
+dialog ul.notice, dialog ul.hint { padding-left: 28px; }
+dialog label.field { flex-direction: column; gap: 4px; }
+dialog label.field input { font: inherit; padding: 6px 8px; border: 1px solid var(--axis); border-radius: 6px; background: var(--surface); color: var(--text); }
+table.data.compact td, table.data.compact th { padding: 4px 8px; }
+.archive-home { margin-top: 28px; max-width: 760px; width: 100%; }
+.archive-home h2, #archive-manager-body h2 { font-size: 18px; margin: 0 0 8px; }
+.machine-card { border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); padding: 12px 14px; margin: 10px 0; }
+.machine-head { margin-bottom: 6px; }
+.machine-facts { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 14px; margin-bottom: 8px; font-variant-numeric: tabular-nums; }
+.machine-card .actions, .archive-home .actions, #archive-manager-body .actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0; }
+.btn.danger { color: var(--err-ink); }
+.archive-badge { font-size: 13px; padding: 3px 10px; border-radius: 999px; background: var(--info-bg); color: var(--info-ink); white-space: nowrap; max-width: 220px; overflow: hidden; text-overflow: ellipsis; }
+.archive-home { text-align: left; margin-left: auto; margin-right: auto; }
+#btn-archive.archive-open { border-color: var(--accent); color: var(--accent); }
+@media (max-width: 1599px) { .archive-badge { display: none; } }

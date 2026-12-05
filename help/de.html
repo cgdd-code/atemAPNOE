@@ -13,7 +13,7 @@
 <!-- SPDX-License-Identifier: Unlicense -->
 <header class="help-head">
   <span class="brand">atem<b>APNOE</b></span>
-  <span class="hint">Benutzeranleitung · Version 0.1.0</span>
+  <span class="hint">Benutzeranleitung · Version 0.2.0</span>
   <span class="spacer"></span>
   <nav aria-label="Sprache"><a class="btn small" href="en.html" hreflang="en" lang="en">English version</a></nav>
 </header>
@@ -25,6 +25,7 @@
     <li><a href="#ueber">Was ist atemAPNOE?</a></li>
     <li><a href="#sd-karte">Daten von der SD-Karte</a></li>
     <li><a href="#import">Import</a></li>
+    <li><a href="#archiv">Geräte-Archiv und Ergänzungs-Import</a></li>
     <li><a href="#oberflaeche">Oberfläche im Überblick</a></li>
     <li><a href="#tagesansicht">Tagesansicht und Kurven</a></li>
     <li><a href="#ereignisse">Ereignisse und Kanäle</a></li>
@@ -81,17 +82,51 @@
 <p>Der Browser fragt eventuell, ob die Seite den Ordner „hochladen“ darf. Das ist die Standardformulierung des Browsers – tatsächlich werden die Dateien <strong>nur lokal gelesen</strong> und nirgendwohin übertragen.</p>
 <p><strong>Ohne eigene Daten ausprobieren:</strong> Wählen Sie den mitgelieferten Ordner <code>demo-data</code>. Er enthält 60 Tage <em>synthetische</em> (erfundene) Daten mit vier Detailnächten.</p>
 <figure><img src="../docs/screenshots/de/01-start.png" alt="Startseite mit Ablagefläche, Schaltflächen zum Auswählen des Ordners und Datenschutzhinweis" loading="lazy"><figcaption>Startseite: Ordner hineinziehen oder auswählen.</figcaption></figure>
-<p>Nach dem Einlesen springt die App zur letzten Nacht. Ein großer Kartenordner kann einige Sekunden brauchen; der Fortschritt wird unten angezeigt. Alle Daten bleiben nur im Arbeitsspeicher – nach dem Schließen oder Neuladen der Seite müssen Sie erneut importieren.</p>
+<p>Nach dem Einlesen springt die App zur letzten Nacht. Ein großer Kartenordner kann einige Sekunden brauchen; der Fortschritt wird unten angezeigt. Ohne Archiv bleiben alle Daten nur im Arbeitsspeicher – nach dem Schließen oder Neuladen der Seite müssen Sie erneut importieren. Mit dem <a href="#archiv">Geräte-Archiv</a> bleiben sie dauerhaft erhalten.</p>
 
-<h2 id="oberflaeche">4. Oberfläche im Überblick</h2>
+<h2 id="archiv">4. Geräte-Archiv und Ergänzungs-Import</h2>
+<p>Das Gerät hebt Detaildaten (<code>DATALOG</code>) nur begrenzt auf – ältere Nächte verschwinden mit der Zeit von der Karte. Das <strong>Geräte-Archiv</strong> bewahrt alle importierten Daten dauerhaft in diesem Browser auf: Detaildaten <em>und</em> Tageswerte für die Langzeit-Statistik. Jeder neue Export von der SD-Karte <strong>ergänzt</strong> das Archiv; was schon da ist, bleibt erhalten.</p>
+<h3>Warum je Gerät?</h3>
+<p>Jedes Gerät erhält ein eigenes Archiv, erkannt an Seriennummer, Produkt und Modell (<code>Identification.tgt</code>). Tageswerte, Einstellungen, Ereignisprotokolle und Uhrzeit (das Gerät kennt keine Zeitzone) gelten immer für genau ein Gerät – ein Vermischen würde Statistik und Protokolle verfälschen. Wer das Gerät wechselt, hat danach zwei Archive.</p>
+<h3>Archiv aktivieren</h3>
+<p>Das dauerhafte Speichern ist <strong>freiwillig</strong> (opt-in). Auf der Startseite unter „Geräte-Archiv“ oder über <strong>Archiv</strong> in der Kopfzeile wählen Sie „Archiv aktivieren“. Bis dahin arbeitet atemAPNOE wie bisher nur im Arbeitsspeicher.</p>
+<figure><img src="../docs/screenshots/de/14-archive-home.png" alt="Startseite mit dem Bereich Geräte-Archiv und einem archivierten Gerät" loading="lazy"><figcaption>Geräte-Archiv auf der Startseite: Zeitraum, Nutzungstage, Detailnächte, Importe, Speicherbedarf, Hinweis auf fehlende Sicherung.</figcaption></figure>
+<h3>Import mit Prüfung</h3>
+<p>Ist das Archiv aktiv, prüft atemAPNOE jeden neuen Export, bevor etwas gespeichert wird, und zeigt den Bericht <strong>„Import prüfen“</strong>:</p>
 <ul>
-  <li><strong>Kopfzeile:</strong> Import, Wechsel zur vorigen/nächsten Nacht (◀ ▶, auch <kbd>Bild↑</kbd>/<kbd>Bild↓</kbd>), Export-Menü, „Sensible Daten“ (Seriennummer und Diagnose ein-/ausblenden), Sprachumschalter <strong>DE | EN</strong>, Hilfe (diese Anleitung), „Über“ (Version, Lizenz, Hinweise) und Hell/Dunkel.</li>
+  <li><strong>Gerät eindeutig?</strong> Die Seriennummer muss in <code>Identification.tgt</code>, den Einstellungen und allen EDF-Dateien übereinstimmen. Widersprüchliche Seriennummern (Mischexport) oder beschädigte Kerndateien <strong>blockieren</strong> den Import.</li>
+  <li><strong>Neues Gerät?</strong> Dann wird nach Bestätigung ein eigenes Archiv angelegt; den Namen können Sie wählen.</li>
+  <li><strong>Passt der Export?</strong> Jeder Tag und jede Session wird mit dem Archiv verglichen: <em>neu</em>, <em>identisch (bestätigt)</em>, <em>vervollständigt</em> (z. B. ein Tag, der beim früheren Export noch lief, oder eine damals unvollständige Session), <em>im Archiv vollständiger</em> (älterer Export – nichts wird überschrieben) oder <em>Widerspruch</em>. Mindestens ein identischer Tag oder eine identische Session belegt, dass der Export wirklich an das Archiv anschließt.</li>
+  <li><strong>Lücke?</strong> Überschneiden sich Export und Archiv nicht, zeigt der Bericht die Lücke in Tagen und verlangt eine Bestätigung.</li>
+  <li><strong>Hinweise</strong> erscheinen u. a. bei fehlenden Einträgen im Einstellungsprotokoll (Karte zurückgesetzt?), neuen Uhrumstellungen oder einem anderen Startpunkt der Tagesstatistik (Karte formatiert oder gewechselt).</li>
+  <li><strong>Bereits enthalten:</strong> Ein Export, dessen Dateien alle schon im Archiv liegen, wird erkannt; Sie können das Archiv direkt öffnen.</li>
+</ul>
+<figure><img src="../docs/screenshots/de/15-archive-preview.png" alt="Dialog Import prüfen: Der Export ergänzt das Archiv eindeutig, mit Zählung neuer, bestätigter und vervollständigter Tage und Sessions" loading="lazy"><figcaption>Ein neuerer Export ergänzt das Archiv: 39 Tage bestätigt, 1 Tag vervollständigt, 20 Tage und 5 Sessions neu.</figcaption></figure>
+<p>Drei Wege: <strong>„Ins Archiv übernehmen“</strong>, <strong>„Nur ansehen (nicht speichern)“</strong> oder <strong>„Abbrechen“</strong>. Das Übernehmen ist atomar – ein Abbruch hinterlässt keinen halben Zustand. Identische Dateien werden nur einmal gespeichert.</p>
+<h3>Widersprüche</h3>
+<p>Weicht ein Tag oder eine Session ohne erklärbaren Grund vom Archiv ab (anderer Inhalt bei gleichem Schlüssel), wird der Import angehalten. Sie entscheiden je Eintrag oder für alle: <strong>„Archiv behalten“</strong> oder <strong>„Neuen Stand verwenden“</strong>. Beide Fassungen werden gespeichert; die Entscheidung lässt sich später ändern.</p>
+<figure><img src="../docs/screenshots/de/16-archive-conflict.png" alt="Dialog Import prüfen mit einem Widerspruch beim AHI eines Tages und Auswahl Archiv behalten oder neuen Stand verwenden" loading="lazy"><figcaption>Widerspruch: Der AHI eines Tages unterscheidet sich – Sie entscheiden, welcher Stand gilt.</figcaption></figure>
+<h3>Archiv öffnen und Importverlauf</h3>
+<p>„Öffnen“ zeigt alle Daten des Geräts zusammengeführt – wie eine einzige, vollständige SD-Karte. In der Kopfzeile ist dann der Knopf <strong>Archiv</strong> hervorgehoben. In der Daten-Tabelle zeigt der Bereich <strong>„Archiv / Importe“</strong> alle Importe mit ihrem Prüfergebnis sowie die Widersprüche mit Umschalter. Die Tabellen „Tage“ und „Sessions“ erhalten eine Spalte <strong>Quelle</strong> (Nummer des Imports).</p>
+<figure><img src="../docs/screenshots/de/17-archive-imports.png" alt="Daten-Tabelle, Bereich Archiv und Importe, mit drei Importen und einem entschiedenen Widerspruch" loading="lazy"><figcaption>Importverlauf und Entscheidungen.</figcaption></figure>
+<h3>Sicherungsdatei</h3>
+<p>Der Browser-Speicher geht verloren, wenn Sie die Browserdaten löschen, das Profil wechseln oder den Rechner neu aufsetzen. Speichern Sie deshalb regelmäßig eine <strong>Sicherung</strong> (<code>.atemapnoe</code>, je Gerät). Sie ist ein gewöhnliches ZIP-Archiv mit den unveränderten Originaldateien und einer Beschreibung (<code>manifest.json</code>) und lässt sich mit jedem Entpacker öffnen. Ein Hinweis erscheint, wenn seit der letzten Sicherung Daten hinzugekommen sind.</p>
+<p>„Sicherung wiederherstellen …“ liest eine solche Datei ein – auch in einem anderen Browser oder auf einem anderen Rechner. Die Importe werden mit derselben Prüfung in ein vorhandenes Archiv eingemischt; jede Datei wird anhand ihrer SHA-256-Prüfsumme kontrolliert.</p>
+<div class="notice warn"><p><strong>Die Sicherungsdatei enthält alle Gesundheitsdaten und die Seriennummer.</strong> Bewahren Sie sie sicher auf (z. B. auf einem verschlüsselten Datenträger).</p></div>
+<h3>Umbenennen und Löschen</h3>
+<p>Der Name eines Geräts ist frei wählbar. „Löschen“ entfernt das Archiv eines Geräts mit allen Daten unwiderruflich; zur Bestätigung geben Sie den Gerätenamen ein.</p>
+<h3>Browser</h3>
+<p>Getestet mit Chrome/Chromium, Firefox und WebKit (Safari-Engine), jeweils mit lokal geöffneter <code>index.html</code>. Stellt ein Browser keinen dauerhaften Speicher bereit, weist die Startseite darauf hin; die Daten lassen sich dann nur ansehen. Firefox fragt beim Aktivieren eventuell, ob die Seite Daten dauerhaft speichern darf – das ist empfehlenswert, aber nicht nötig.</p>
+
+<h2 id="oberflaeche">5. Oberfläche im Überblick</h2>
+<ul>
+  <li><strong>Kopfzeile:</strong> Import, Wechsel zur vorigen/nächsten Nacht (◀ ▶, auch <kbd>Bild↑</kbd>/<kbd>Bild↓</kbd>), Export-Menü, „Sensible Daten“ (Seriennummer und Diagnose ein-/ausblenden), Sprachumschalter <strong>DE | EN</strong>, <strong>Archiv</strong> (Geräte-Archiv verwalten), Hilfe (diese Anleitung), „Über“ (Version, Lizenz, Hinweise) und Hell/Dunkel.</li>
   <li><strong>Seitenleiste:</strong> Kalender (genutzte Tage farbig, Tage mit Detaildaten mit Punkt, Tage unter 4 h markiert), Sessions der gewählten Nacht, Nacht-Zusammenfassung und Schalter für die einzelnen Kurven. Mit <kbd>«</kbd> lässt sie sich einklappen.</li>
   <li><strong>Reiter:</strong> Tagesansicht, Langzeit-Statistik, Daten-Tabelle.</li>
 </ul>
 <p>Sprache, Farbschema, ausgewählte Kurven und Seitenleistenzustand werden im Browser (localStorage) gespeichert – Ihre Therapiedaten dagegen nicht.</p>
 
-<h2 id="tagesansicht">5. Tagesansicht und Kurvenbedienung</h2>
+<h2 id="tagesansicht">6. Tagesansicht und Kurvenbedienung</h2>
 <figure><img src="../docs/screenshots/de/02-daily.png" alt="Tagesansicht mit Kennzahlen-Kacheln, Navigator, Ereignisspur und Flusskurve" loading="lazy"><figcaption>Tagesansicht einer Nacht mit Kennzahlen, Navigator, Ereignissen und Atemfluss.</figcaption></figure>
 <p>Oben stehen die Kennzahlen der Nacht (Nutzung, AHI, Apnoen/Hypopnoen, IPAP/EPAP, Leckage, Minutenvolumen, Anteil spontan getriggerter Atemzüge). Darunter folgen der <strong>Navigator</strong> – eine Übersicht der ganzen Nacht mit dem aktuell sichtbaren Ausschnitt – und die Kurven. Alle Kurven sind zeitlich gekoppelt.</p>
 <table>
@@ -115,7 +150,7 @@
 <figure><img src="../docs/screenshots/de/05-daily-values-only.png" alt="Tagesansicht eines Tages nur mit Tageswerten" loading="lazy"><figcaption>Tag nur mit Tageswerten (ohne Kurven).</figcaption></figure>
 <figure><img src="../docs/screenshots/de/04-dark.png" alt="Tagesansicht im dunklen Farbschema" loading="lazy"><figcaption>Dunkles Farbschema (Mond-Symbol rechts oben).</figcaption></figure>
 
-<h2 id="ereignisse">6. Ereignisse und Kanäle</h2>
+<h2 id="ereignisse">7. Ereignisse und Kanäle</h2>
 <h3>Ereignistypen</h3>
 <table>
   <thead><tr><th>Kürzel</th><th>Bedeutung</th></tr></thead>
@@ -142,7 +177,7 @@
   </tbody>
 </table>
 
-<h2 id="langzeit">7. Langzeit-Statistik</h2>
+<h2 id="langzeit">8. Langzeit-Statistik</h2>
 <figure><img src="../docs/screenshots/de/06-overview.png" alt="Langzeit-Statistik mit Kennzahlen und Trenddiagrammen" loading="lazy"><figcaption>Langzeit-Statistik über den gesamten Zeitraum.</figcaption></figure>
 <p>Wählen Sie den Zeitraum (7, 14, 30, 90 Tage, Alle oder ein eigenes Von–Bis). Die Kacheln zeigen u. a. Tage mit Nutzung, Tage ≥ 4 h, durchschnittliche Nutzung (bezogen auf genutzte bzw. alle Tage), den gewichteten AHI/AI sowie Median und 95. Perzentil von Druck und Leckage. Die Diagramme zeigen den Verlauf je Tag; die gestrichelte Linie bei der Nutzung markiert 4 Stunden. Ein Klick auf einen Tag öffnet ihn in der Tagesansicht.</p>
 <ul>
@@ -152,14 +187,14 @@
   <li><strong>Zeitangaben:</strong> Das Gerät speichert keine Zeitzone; alle Uhrzeiten sind Gerätezeit.</li>
 </ul>
 
-<h2 id="tabelle">8. Daten-Tabelle und Datenprüfung</h2>
+<h2 id="tabelle">9. Daten-Tabelle und Datenprüfung</h2>
 <figure><img src="../docs/screenshots/de/07-table-days.png" alt="Tabelle der Tageswerte" loading="lazy"><figcaption>Daten-Tabelle, Bereich „Tage“.</figcaption></figure>
 <p>Die Unterreiter zeigen: <strong>Tage</strong>, <strong>Sessions</strong>, <strong>Ereignisse</strong>, <strong>Atemzüge</strong> (der gewählten Nacht), <strong>Einstellungen</strong> (alle Programme im Vergleich), <strong>Einstellungsverlauf</strong> (Änderungen laut Gerät), <strong>Geräteereignisse</strong> (Maske auf/ab, Akkubetrieb …), <strong>Fehlerprotokoll</strong> und <strong>Datenprüfung</strong>. Spalten lassen sich per Klick auf den Kopf sortieren; ein Klick (oder <kbd>Enter</kbd>) auf eine Zeile springt zum Tag.</p>
 <figure><img src="../docs/screenshots/de/09-settings.png" alt="Einstellungen der Geräteprogramme" loading="lazy"><figcaption>Einstellungen: alle Programme des Geräts nebeneinander.</figcaption></figure>
 <p>Die <strong>Datenprüfung</strong> listet für jede Datei, ob die Struktur gültig ist, ob die Prüfsumme (bei <code>.tgt</code>-Dateien CRC32) stimmt, Warnungen beim Einlesen, den AHI-Selbsttest und die Fundstellen personenbezogener Daten (Seriennummer, frei beschriftbare Texte, ggf. Diagnose).</p>
 <figure><img src="../docs/screenshots/de/08-data-check.png" alt="Datenprüfung mit Integritätstabelle" loading="lazy"><figcaption>Datenprüfung.</figcaption></figure>
 
-<h2 id="export">9. Exporte</h2>
+<h2 id="export">10. Exporte</h2>
 <figure><img src="../docs/screenshots/de/10-export-menu.png" alt="Geöffnetes Export-Menü" loading="lazy"><figcaption>Export-Menü.</figcaption></figure>
 <table>
   <thead><tr><th>Format</th><th>Inhalt</th></tr></thead>
@@ -177,19 +212,20 @@
 <p>Im Dialog wählen Sie den <strong>Zeitraum</strong> (Zeitraum der Langzeit-Statistik, alle Tage oder nur die gewählte Nacht) und die <strong>Datenschutzoptionen</strong>. Seriennummer sowie Diagnose und Körpergröße sind <strong>standardmäßig ausgeschlossen</strong> und müssen bewusst angehakt werden.</p>
 <figure><img src="../docs/screenshots/de/12-pdf-report.png" alt="Erste Seite des PDF-Berichts" loading="lazy"><figcaption>PDF-Bericht, Seite 1.</figcaption></figure>
 
-<h2 id="datenschutz">10. Datenschutz und Gesundheitsdaten</h2>
+<h2 id="datenschutz">11. Datenschutz und Gesundheitsdaten</h2>
 <div class="notice info">
   <p><strong>Ihre Therapiedaten sind Gesundheitsdaten</strong> – eine besonders geschützte Kategorie personenbezogener Daten (Art. 9 DSGVO).</p>
 </div>
 <ul>
   <li>atemAPNOE verarbeitet alles <strong>lokal im Browser</strong>. Die Seite lädt keine externen Dateien, nutzt keine Analyse- oder Tracking-Dienste und kann technisch keine Verbindungen aufbauen (Content-Security-Policy <code>connect-src 'none'</code>).</li>
-  <li>Die Daten liegen nur im Arbeitsspeicher und verschwinden beim Schließen des Tabs. Gespeichert werden lediglich Anzeige-Einstellungen.</li>
+  <li>Ohne Archiv liegen die Daten nur im Arbeitsspeicher und verschwinden beim Schließen des Tabs; gespeichert werden lediglich Anzeige-Einstellungen.</li>
+  <li>Das <a href="#archiv">Geräte-Archiv</a> ist <strong>freiwillig</strong>. Es liegt <strong>unverschlüsselt</strong> im Profil dieses Browsers (IndexedDB) auf diesem Rechner; wer Zugang zu Ihrem Benutzerkonto hat, kann es lesen. Chrome teilt diesen Speicher zwischen allen lokal geöffneten Seiten (<code>file://</code>). Sicherungsdateien enthalten alle Gesundheitsdaten und die Seriennummer. Ein Archiv löschen Sie über „Archiv“ → „Löschen“; alles auf einmal entfernen die Browser-Einstellungen („Websitedaten löschen“).</li>
   <li><strong>Seriennummer</strong> und <strong>Diagnose/Körpergröße</strong> werden standardmäßig maskiert. Über „Sensible Daten“ lassen sie sich vorübergehend einblenden.</li>
   <li>Exporte, Ausdrucke und Screenshots enthalten Gesundheitsdaten. Überlegen Sie vor dem Weitergeben, wer sie erhält, und verschicken Sie sie möglichst nicht unverschlüsselt per E-Mail.</li>
   <li>Auch die Original-SD-Karte enthält Seriennummer und je nach Gerät Diagnose und Körpergröße.</li>
 </ul>
 
-<h2 id="barrierefreiheit">11. Tastatur und Barrierefreiheit</h2>
+<h2 id="barrierefreiheit">12. Tastatur und Barrierefreiheit</h2>
 <ul>
   <li>Alle Funktionen sind per Tastatur erreichbar (<kbd>Tab</kbd>, <kbd>Enter</kbd>, <kbd>Leertaste</kbd>). Reiter wechseln mit <kbd>←</kbd>/<kbd>→</kbd>, Menüeinträge mit <kbd>↑</kbd>/<kbd>↓</kbd>, <kbd>Esc</kbd> schließt Menüs und Dialoge.</li>
   <li><kbd>Bild↑</kbd>/<kbd>Bild↓</kbd> wechselt zur vorigen/nächsten Nacht.</li>
@@ -198,7 +234,7 @@
   <li>Das Betriebssystem-Farbschema (hell/dunkel) wird übernommen, bis Sie es selbst umschalten.</li>
 </ul>
 
-<h2 id="faq">12. Fehlerbehebung / FAQ</h2>
+<h2 id="faq">13. Fehlerbehebung / FAQ</h2>
 <dl>
   <dt><strong>Es werden keine Kurven angezeigt.</strong></dt>
   <dd>Für diesen Tag gibt es keine Detaildaten im Ordner <code>DATALOG</code>. Das Gerät hebt sie nur begrenzt auf. Tage mit Detaildaten haben im Kalender einen Punkt.</dd>
@@ -211,19 +247,23 @@
   <dt><strong>Uhrzeiten sind verschoben.</strong></dt>
   <dd>Das Gerät speichert keine Zeitzone. Wurde die Geräteuhr verstellt, steht das im Einstellungsverlauf.</dd>
   <dt><strong>Nach dem Neuladen sind die Daten weg.</strong></dt>
-  <dd>Absichtlich – aus Datenschutzgründen wird nichts dauerhaft gespeichert. Importieren Sie den Ordner erneut.</dd>
+  <dd>Ohne Archiv absichtlich – aus Datenschutzgründen wird nichts dauerhaft gespeichert. Aktivieren Sie das <a href="#archiv">Geräte-Archiv</a>, wenn die Daten erhalten bleiben sollen.</dd>
+  <dt><strong>Der Import meldet einen Widerspruch.</strong></dt>
+  <dd>Ein Tag oder eine Session hat im Export einen anderen Inhalt als im Archiv – etwa, weil Dateien verändert wurden oder die Karte von einem anderen Gerät stammt. Prüfen Sie die Quelle; im Zweifel „Archiv behalten“. Die Entscheidung lässt sich unter Daten-Tabelle → „Archiv / Importe“ ändern.</dd>
+  <dt><strong>Das Archiv ist weg.</strong></dt>
+  <dd>Browserdaten gelöscht, anderes Browserprofil oder privates Fenster? Stellen Sie die letzte Sicherungsdatei wieder her und importieren Sie danach die aktuelle SD-Karte.</dd>
   <dt><strong>Ich habe einen Fehler gefunden.</strong></dt>
   <dd>Bitte melden Sie ihn im Repository (siehe „Über“). Hängen Sie <strong>keine echten Gesundheitsdaten</strong> an; beschreiben Sie stattdessen Gerät, Firmware und die Meldung aus der Datenprüfung.</dd>
 </dl>
 
-<h2 id="haftung">13. Haftungsausschluss</h2>
+<h2 id="haftung">14. Haftungsausschluss</h2>
 <p>atemAPNOE ist <strong>kein Medizinprodukt</strong> im Sinne der Verordnung (EU) 2017/745 (MDR) und nicht für Diagnose, Therapie, Überwachung oder Therapieentscheidungen bestimmt. Die Software wird ohne jede Gewähr bereitgestellt, ohne Zusicherung von Richtigkeit, Vollständigkeit oder Eignung für einen bestimmten Zweck. Jede Haftung für Schäden, die aus der Nutzung entstehen, ist ausgeschlossen, soweit gesetzlich zulässig. Ausführlich: <code>DISCLAIMER.md</code> im Repository.</p>
 <p>ResMed, Stellar, AirSense, AirCurve, Lumis und Astral sind Marken der ResMed Ltd. atemAPNOE steht in keiner Verbindung zu ResMed. OSCAR ist ein unabhängiges Open-Source-Projekt.</p>
 
-<h2 id="lizenz">14. Lizenz</h2>
+<h2 id="lizenz">15. Lizenz</h2>
 <p>atemAPNOE ist gemeinfrei (<strong>The Unlicense</strong>): Sie dürfen es ohne Einschränkung nutzen, kopieren, verändern und weitergeben. Die mitgelieferten Bibliotheken uPlot und jsPDF stehen unter der MIT-Lizenz (siehe <code>THIRD_PARTY_LICENSES.md</code>).</p>
 
-<p class="help-foot">atemAPNOE 0.1.0 · <a href="https://github.com/cgdd-code/atemAPNOE" target="_blank" rel="noopener">github.com/cgdd-code/atemAPNOE</a> · The Unlicense</p>
+<p class="help-foot">atemAPNOE 0.2.0 · <a href="https://github.com/cgdd-code/atemAPNOE" target="_blank" rel="noopener">github.com/cgdd-code/atemAPNOE</a> · The Unlicense</p>
 </main>
 </div>
 </body>

@@ -28,7 +28,9 @@
   function render() {
     root.textContent = '';
     const bar = U.el('div', { class: 'subtabs', role: 'tablist', 'aria-label': t('Tabellen') });
-    for (const [id, label] of SUBS) {
+    const subs = RM.state.get().model?.archive ? [...SUBS, ['archive', 'Archiv / Importe']] : SUBS;
+    if (!subs.some(([id]) => id === sub)) sub = 'days';
+    for (const [id, label] of subs) {
       bar.append(U.el('button', { class: 'btn small', role: 'tab', type: 'button', 'aria-selected': String(sub === id), 'aria-pressed': String(sub === id),
         onclick: () => { sub = id; render(); } }, t(label)));
     }
@@ -115,11 +117,13 @@
         { key: 'tv', label: 'Vt Median', num: true, sort: d => d.stats.tv?.median, fmt: d => U.fmtNum(d.stats.tv?.median, 0) },
         { key: 'mask', label: 'Maske', fmt: d => t(d.stats.mask ?? '') },
         { key: 'detail', label: 'Detail', fmt: d => (d.stats.detail ? t('ja') : '') },
+        ...(st.model.archive ? [{ key: 'src', label: 'Quelle', sort: d => st.model.archive.daySource[d.key], fmt: d => (st.model.archive.daySource[d.key] ? `#${st.model.archive.daySource[d.key]}` : '') }] : []),
       ], days, { onRow: d => goDay(d.key), caption: 'Tageswerte' });
     },
     sessions(host, st) {
       table(host, [
         { key: 'id', label: 'Session' },
+        ...(st.model.archive ? [{ key: 'src', label: 'Quelle', sort: s => st.model.archive.sessionSource[s.id], fmt: s => (st.model.archive.sessionSource[s.id] ? `#${st.model.archive.sessionSource[s.id]}` : '') }] : []),
         { key: 'utilDay', label: 'Nutzungstag', fmt: s => U.fmtDayKey(s.utilDay) },
         { key: 'start', label: 'Start', fmt: s => U.fmtDateTime(s.start) },
         { key: 'end', label: 'Ende', fmt: s => U.fmtDateTime(s.end) },
@@ -220,6 +224,7 @@
         { key: 'message', label: 'Meldung' },
       ], el.entries, { caption: 'Fehlerprotokoll' });
     },
+    archive(host, st) { RM.archiveUI.renderImports(host, st.model, table); },
     quality(host, st) {
       const M = st.model;
       const counts = { error: 0, warn: 0, info: 0 };
