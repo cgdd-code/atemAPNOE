@@ -168,6 +168,8 @@ npm run check-version    # package.json, js/core/version.js and CHANGELOG agree
 
 Open `index.html?i18n-debug` to log any UI text that lacks an English translation.
 
+Guidelines for AI coding agents (rules, layout, conventions, checklist): [AGENTS.md](AGENTS.md).
+
 ## Versioning
 
 [Semantic Versioning](https://semver.org/). The version lives in `js/core/version.js` and `package.json`; changes are listed in [CHANGELOG.md](CHANGELOG.md); releases are tagged `vX.Y.Z`.

@@ -5,6 +5,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) · Versioning: 
 
 ## [Unreleased]
 
+### Added
+- `AGENTS.md` with guidelines for AI coding agents (privacy rules, layout, conventions, checklist).
+
 ## [0.2.0] – 2026-12-05
 
 ### Added

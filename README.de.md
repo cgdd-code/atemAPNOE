@@ -168,6 +168,8 @@ npm run check-version    # package.json, js/core/version.js und CHANGELOG stimme
 
 `index.html?i18n-debug` meldet in der Konsole jeden Oberflächentext ohne englische Übersetzung.
 
+Hinweise für KI-Coding-Assistenten (Regeln, Aufbau, Konventionen, Checkliste): [AGENTS.md](AGENTS.md).
+
 ## Versionierung
 
 [Semantic Versioning](https://semver.org/lang/de/). Die Version steht in `js/core/version.js` und `package.json`; Änderungen in [CHANGELOG.md](CHANGELOG.md); Releases werden als `vX.Y.Z` getaggt.
