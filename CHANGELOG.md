@@ -1,9 +1,12 @@
 # Changelog
 
-All notable changes to astralAPNOE are documented here.
+All notable changes to atemAPNOE are documented here.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) · Versioning: [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
+
+### Changed
+- Renamed from astralAPNOE to **atemAPNOE** (program, repository, download file names; display preferences are migrated automatically).
 
 ## [0.1.0] – 2026-12-05
 

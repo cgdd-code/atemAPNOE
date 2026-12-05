@@ -1,6 +1,6 @@
 # ResMed SD card format – notes for developers
 
-This describes the file layout astralAPNOE reads, as observed on a **ResMed Stellar 150** (format generation `22_STELLAR_150V4`). It is reverse-engineered, incomplete and not endorsed by ResMed. Other device families (AirSense 10/11, AirCurve, Lumis, Astral) use related but different layouts. All examples below are generic or come from the synthetic `demo-data/`.
+This describes the file layout atemAPNOE reads, as observed on a **ResMed Stellar 150** (format generation `22_STELLAR_150V4`). It is reverse-engineered, incomplete and not endorsed by ResMed. Other device families (AirSense 10/11, AirCurve, Lumis, Astral) use related but different layouts. All examples below are generic or come from the synthetic `demo-data/`.
 
 ## Folder layout
 
@@ -62,7 +62,7 @@ Plain text, one `#KEY value` per line. Numeric settings are **hexadecimal** with
 | `#PHT` | patient height (**health data**) |
 | `#RTX`, `#WP1`, `#WP2` | free-text labels (may contain names) |
 
-Keys astralAPNOE does not know are shown raw.
+Keys atemAPNOE does not know are shown raw.
 
 ## Checksums
 

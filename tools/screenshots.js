@@ -89,7 +89,7 @@ const L = {
     await shot('11-export-dialog');
     const dl = page.waitForEvent('download');
     await page.locator('#export-ok').click();
-    const pdf = path.join(os.tmpdir(), `astralapnoe-${lang}.pdf`);
+    const pdf = path.join(os.tmpdir(), `atemapnoe-${lang}.pdf`);
     await (await dl).saveAs(pdf);
     if (process.platform === 'darwin') {
       try {

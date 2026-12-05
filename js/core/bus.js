@@ -17,14 +17,18 @@
     },
   };
 
-  const PREF_KEY = 'astralapnoe-prefs-v1';
-  const OLD_PREF_KEY = 'rm-auswertung-prefs-v1';   // Vorversion, wird einmalig übernommen
+  const PREF_KEY = 'atemapnoe-prefs-v1';
+  const OLD_PREF_KEYS = ['astral' + 'apnoe-prefs-v1', 'rm-auswertung-prefs-v1'];   // Vorversionen, werden einmalig übernommen
   const PERSIST = ['lang', 'theme', 'hiddenChannels', 'hiddenEvents', 'sidebarCollapsed', 'overviewRange', 'eventOverlay'];
 
   function loadPrefs() {
     try {
       const ls = g.localStorage;
-      if (ls && !ls.getItem(PREF_KEY) && ls.getItem(OLD_PREF_KEY)) { ls.setItem(PREF_KEY, ls.getItem(OLD_PREF_KEY)); ls.removeItem(OLD_PREF_KEY); }
+      if (ls && !ls.getItem(PREF_KEY)) {
+        const old = OLD_PREF_KEYS.find(k => ls.getItem(k));
+        if (old) ls.setItem(PREF_KEY, ls.getItem(old));
+      }
+      for (const k of OLD_PREF_KEYS) ls?.removeItem(k);
       return JSON.parse(ls?.getItem(PREF_KEY) || '{}');
     } catch { return {}; }
   }

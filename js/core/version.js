@@ -6,9 +6,9 @@
   'use strict';
   const RM = (g.RM = g.RM || {});
   RM.APP = {
-    name: 'astralAPNOE',
+    name: 'atemAPNOE',
     version: '0.1.0',
-    repo: 'https://github.com/cgdd-code/astralAPNOE',
+    repo: 'https://github.com/cgdd-code/atemAPNOE',
     license: 'Unlicense',
     signature() { return `${this.name} ${this.version} – ${this.repo}`; },
   };

@@ -1,6 +1,6 @@
 # Third-party licenses / Drittanbieter-Lizenzen
 
-astralAPNOE itself is released under [The Unlicense](LICENSE). The bundled libraries keep their own licenses.
+atemAPNOE itself is released under [The Unlicense](LICENSE). The bundled libraries keep their own licenses.
 All runtime libraries live locally in `vendor/`; nothing is loaded from the network at runtime.
 
 ## Runtime (shipped in `vendor/`)

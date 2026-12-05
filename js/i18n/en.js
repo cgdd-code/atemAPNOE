@@ -82,8 +82,8 @@
     'Kein Medizinprodukt. Die Ergebnisse ersetzen keine ärztliche Beurteilung; treffen Sie keine Therapieentscheidungen auf ihrer Grundlage. Die Software wird ohne jede Gewähr bereitgestellt. Jede Haftung ist ausgeschlossen, soweit gesetzlich zulässig.':
       'Not a medical device. The results do not replace a medical assessment; do not make therapy decisions based on them. The software is provided without any warranty. Any liability is excluded to the extent permitted by law.',
     'Gesundheitsdaten': 'Health data',
-    'Therapiedaten sind besonders schützenswerte Gesundheitsdaten (Art. 9 DSGVO). astralAPNOE verarbeitet sie nur lokal im Browser und sendet nichts. Achten Sie beim Weitergeben von Exporten, Ausdrucken und Screenshots darauf, wer sie erhält. Seriennummer und Diagnose sind standardmäßig ausgeblendet.':
-      'Therapy data is a special category of health data (Art. 9 GDPR). astralAPNOE processes it only locally in your browser and sends nothing. Be careful who receives exports, printouts and screenshots. Serial number and diagnosis are hidden by default.',
+    'Therapiedaten sind besonders schützenswerte Gesundheitsdaten (Art. 9 DSGVO). atemAPNOE verarbeitet sie nur lokal im Browser und sendet nichts. Achten Sie beim Weitergeben von Exporten, Ausdrucken und Screenshots darauf, wer sie erhält. Seriennummer und Diagnose sind standardmäßig ausgeblendet.':
+      'Therapy data is a special category of health data (Art. 9 GDPR). atemAPNOE processes it only locally in your browser and sends nothing. Be careful who receives exports, printouts and screenshots. Serial number and diagnosis are hidden by default.',
     'Benutzeranleitung öffnen': 'Open user guide',
     'Schließen': 'Close',
 

@@ -1,11 +1,11 @@
 {
-  "name": "astralapnoe",
+  "name": "atemapnoe",
   "version": "0.1.0",
   "description": "Offline browser app to analyse and visualise ResMed SD card exports (EDF/EDF+). No server, no network, no build step.",
   "private": true,
   "license": "Unlicense",
-  "homepage": "https://github.com/cgdd-code/astralAPNOE",
-  "repository": { "type": "git", "url": "https://github.com/cgdd-code/astralAPNOE.git" },
+  "homepage": "https://github.com/cgdd-code/atemAPNOE",
+  "repository": { "type": "git", "url": "https://github.com/cgdd-code/atemAPNOE.git" },
   "scripts": {
     "test": "node tests/run-tests.js",
     "demo": "node tools/make-demo-data.js",

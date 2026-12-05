@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: Unlicense
- * astralAPNOE – Layout, Themes, Barrierefreiheit.
+ * atemAPNOE – Layout, Themes, Barrierefreiheit.
  * Farben: Referenzpalette (CVD-validiert, light und dark separat gestuft). Text trägt nie die Serienfarbe.
  */
 :root {
@@ -293,7 +293,7 @@ dialog .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; mar
   .cal-day[aria-pressed="true"] { outline: 2px solid Highlight; }
 }
 
-/* ------------------------------------------------------------- astralAPNOE: Sprache, Über, Hinweise */
+/* ------------------------------------------------------------- atemAPNOE: Sprache, Über, Hinweise */
 .brand b { color: var(--accent); font-weight: 800; }
 .lang-switch { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
 .lang-switch .btn { border: 0; border-radius: 0; min-width: 40px; }

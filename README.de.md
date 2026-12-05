@@ -1,4 +1,4 @@
-# astralAPNOE
+# atemAPNOE
 
 [English](README.md) · **Deutsch**
 
@@ -8,12 +8,12 @@ Version **0.1.0** · [Changelog](CHANGELOG.md) · [Benutzeranleitung (DE)](help/
 
 > [!WARNING]
 > **Vibecoding-Software – bitte lesen.**
-> astralAPNOE wurde weitgehend mit einem KI-Programmierassistenten (Claude Code) geschrieben und **nicht** formal geprüft, validiert oder zertifiziert.
+> atemAPNOE wurde weitgehend mit einem KI-Programmierassistenten (Claude Code) geschrieben und **nicht** formal geprüft, validiert oder zertifiziert.
 > Getestet wurde es bisher **nur mit Daten eines einzigen ResMed Stellar 150**. Andere Geräte (AirSense, AirCurve, Lumis, Astral …), Firmware-Stände oder Einstellungen können – unbemerkt – zu falschen oder unvollständigen Ergebnissen führen.
 > Es ist **kein Medizinprodukt**. Treffen oder ändern Sie keine Therapieentscheidungen auf dieser Grundlage; sprechen Sie mit Ihrem Arzt, Ihrer Ärztin oder Ihrem Versorger.
 
 > [!CAUTION]
-> **Gesundheitsdaten.** Beatmungsdaten sind Gesundheitsdaten, eine besondere Kategorie personenbezogener Daten (Art. 9 DSGVO). astralAPNOE verarbeitet sie **ausschließlich lokal im Browser** und kann keine Netzwerkverbindungen aufbauen. Exporte, Ausdrucke und Screenshots enthalten trotzdem Gesundheitsdaten – überlegen Sie, wem Sie sie geben. Seriennummer, Diagnose und Körpergröße sind standardmäßig ausgeblendet und von Exporten ausgeschlossen. **Hängen Sie niemals echte Therapiedaten an Issues an.**
+> **Gesundheitsdaten.** Beatmungsdaten sind Gesundheitsdaten, eine besondere Kategorie personenbezogener Daten (Art. 9 DSGVO). atemAPNOE verarbeitet sie **ausschließlich lokal im Browser** und kann keine Netzwerkverbindungen aufbauen. Exporte, Ausdrucke und Screenshots enthalten trotzdem Gesundheitsdaten – überlegen Sie, wem Sie sie geben. Seriennummer, Diagnose und Körpergröße sind standardmäßig ausgeblendet und von Exporten ausgeschlossen. **Hängen Sie niemals echte Therapiedaten an Issues an.**
 
 ![Tagesansicht](docs/screenshots/de/02-daily.png)
 

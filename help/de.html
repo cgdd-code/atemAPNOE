@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; script-src 'self' file:; style-src 'self' file: 'unsafe-inline'; img-src 'self' file: data:; connect-src 'none'; font-src 'none'; object-src 'none'">
-  <title>astralAPNOE – Benutzeranleitung</title>
+  <title>atemAPNOE – Benutzeranleitung</title>
   <link rel="stylesheet" href="../css/main.css">
   <link rel="stylesheet" href="../css/help.css">
   <script src="../js/core/theme-init.js"></script>
@@ -12,7 +12,7 @@
 <body class="help">
 <!-- SPDX-License-Identifier: Unlicense -->
 <header class="help-head">
-  <span class="brand">astral<b>APNOE</b></span>
+  <span class="brand">atem<b>APNOE</b></span>
   <span class="hint">Benutzeranleitung · Version 0.1.0</span>
   <span class="spacer"></span>
   <nav aria-label="Sprache"><a class="btn small" href="en.html" hreflang="en" lang="en">English version</a></nav>
@@ -22,7 +22,7 @@
 <nav class="help-toc" aria-label="Inhaltsverzeichnis">
   <strong>Inhalt</strong>
   <ol>
-    <li><a href="#ueber">Was ist astralAPNOE?</a></li>
+    <li><a href="#ueber">Was ist atemAPNOE?</a></li>
     <li><a href="#sd-karte">Daten von der SD-Karte</a></li>
     <li><a href="#import">Import</a></li>
     <li><a href="#oberflaeche">Oberfläche im Überblick</a></li>
@@ -41,18 +41,18 @@
 
 <main class="help-main">
 <h1>Benutzeranleitung</h1>
-<p>astralAPNOE liest die Daten, die ein ResMed-Beatmungsgerät auf seine SD-Karte schreibt, und stellt sie im Browser als Kurven, Statistiken und Tabellen dar. Das Programm läuft vollständig offline: Es gibt keinen Server, keine Anmeldung und keine Netzwerkverbindung.</p>
+<p>atemAPNOE liest die Daten, die ein ResMed-Beatmungsgerät auf seine SD-Karte schreibt, und stellt sie im Browser als Kurven, Statistiken und Tabellen dar. Das Programm läuft vollständig offline: Es gibt keinen Server, keine Anmeldung und keine Netzwerkverbindung.</p>
 
 <div class="notice warn">
   <p><strong>Bitte zuerst lesen – Vibecoding-Hinweis</strong></p>
-  <p>astralAPNOE wurde weitgehend mit KI-Unterstützung (Claude Code) entwickelt („Vibecoding“) und nicht formal geprüft. Getestet wurde es bisher <strong>nur mit Daten eines einzigen Geräts vom Typ ResMed Stellar 150</strong>. Andere Geräte (z. B. AirSense, AirCurve, Lumis, Astral), andere Firmware-Stände oder Einstellungen können zu falschen oder unvollständigen Ergebnissen führen.</p>
+  <p>atemAPNOE wurde weitgehend mit KI-Unterstützung (Claude Code) entwickelt („Vibecoding“) und nicht formal geprüft. Getestet wurde es bisher <strong>nur mit Daten eines einzigen Geräts vom Typ ResMed Stellar 150</strong>. Andere Geräte (z. B. AirSense, AirCurve, Lumis, Astral), andere Firmware-Stände oder Einstellungen können zu falschen oder unvollständigen Ergebnissen führen.</p>
 </div>
 <div class="notice error">
   <p><strong>Kein Medizinprodukt</strong></p>
   <p>Die Anzeigen ersetzen keine ärztliche Beurteilung. Ändern Sie Ihre Therapie nicht auf Grundlage dieses Programms; sprechen Sie Auffälligkeiten mit Ihrem Arzt oder Ihrer Ärztin bzw. Ihrem Versorger ab.</p>
 </div>
 
-<h2 id="ueber">1. Was ist astralAPNOE?</h2>
+<h2 id="ueber">1. Was ist atemAPNOE?</h2>
 <p>Ein Werkzeug, um die eigenen Therapiedaten nachzuvollziehen – ähnlich wie das Desktop-Programm OSCAR, aber als einzelne Webseite ohne Installation. Es bietet:</p>
 <ul>
   <li>eine <strong>Tagesansicht</strong> mit synchronisierten Kurven (Atemfluss, Maskendruck, Leckage, Volumen, Atemfrequenz …) und Ereignismarkierungen,</li>
@@ -61,7 +61,7 @@
   <li><strong>Exporte</strong> als OSCAR-kompatible CSV, JSON, CSV, Markdown und PDF,</li>
   <li>eine Oberfläche auf <strong>Deutsch und Englisch</strong>, hellem und dunklem Farbschema.</li>
 </ul>
-<p><strong>Grenzen:</strong> Beim Stellar 150 unterscheidet das Gerät Apnoen nicht in obstruktiv/zentral; astralAPNOE zeigt sie deshalb als „Apnoe (nicht klassifiziert)“. Ohne angeschlossenes Oximeter gibt es keine SpO₂-/Pulswerte. Detailkurven gibt es nur für die Nächte, die das Gerät im Ordner <code>DATALOG</code> gespeichert hat; für alle anderen Tage stehen nur Tageswerte zur Verfügung.</p>
+<p><strong>Grenzen:</strong> Beim Stellar 150 unterscheidet das Gerät Apnoen nicht in obstruktiv/zentral; atemAPNOE zeigt sie deshalb als „Apnoe (nicht klassifiziert)“. Ohne angeschlossenes Oximeter gibt es keine SpO₂-/Pulswerte. Detailkurven gibt es nur für die Nächte, die das Gerät im Ordner <code>DATALOG</code> gespeichert hat; für alle anderen Tage stehen nur Tageswerte zur Verfügung.</p>
 
 <h2 id="sd-karte">2. Daten von der SD-Karte holen</h2>
 <ol>
@@ -70,7 +70,7 @@
   <li>Schreiben Sie nichts auf die Karte und löschen Sie nichts – das Gerät erwartet seine Dateistruktur.</li>
   <li>Stecken Sie die Karte danach wieder ins Gerät.</li>
 </ol>
-<p>Ein typischer Kartenordner enthält <code>STR.edf</code>, <code>Identification.tgt</code>, die Ordner <code>DATALOG</code>, <code>SETTINGS</code> und meist <code>ERRORLOG</code>. astralAPNOE verändert diese Dateien nie; es liest sie nur.</p>
+<p>Ein typischer Kartenordner enthält <code>STR.edf</code>, <code>Identification.tgt</code>, die Ordner <code>DATALOG</code>, <code>SETTINGS</code> und meist <code>ERRORLOG</code>. atemAPNOE verändert diese Dateien nie; es liest sie nur.</p>
 
 <h2 id="import">3. Import</h2>
 <ol>
@@ -126,7 +126,7 @@
     <tr><td>RE, FL, PB</td><td>RERA, Flusslimitierung, periodische Atmung (falls vom Gerät geliefert)</td></tr>
   </tbody>
 </table>
-<p>Der <strong>AHI</strong> (Apnoe-Hypopnoe-Index) ist die Zahl der Apnoen und Hypopnoen je Stunde Nutzung, der <strong>AI</strong> nur die Apnoen je Stunde. astralAPNOE übernimmt den vom Gerät berechneten Tageswert und rechnet ihn zur Kontrolle aus den Einzelereignissen nach („Selbsttest AHI“ in der Nacht-Zusammenfassung).</p>
+<p>Der <strong>AHI</strong> (Apnoe-Hypopnoe-Index) ist die Zahl der Apnoen und Hypopnoen je Stunde Nutzung, der <strong>AI</strong> nur die Apnoen je Stunde. atemAPNOE übernimmt den vom Gerät berechneten Tageswert und rechnet ihn zur Kontrolle aus den Einzelereignissen nach („Selbsttest AHI“ in der Nacht-Zusammenfassung).</p>
 <h3>Kanäle</h3>
 <table>
   <thead><tr><th>Kurve</th><th>Quelle</th><th>Erklärung</th></tr></thead>
@@ -164,7 +164,7 @@
 <table>
   <thead><tr><th>Format</th><th>Inhalt</th></tr></thead>
   <tbody>
-    <tr><td>OSCAR Summary.csv / Sessions.csv / Details.csv</td><td>Tageszusammenfassung, eine Zeile je Session, Ereignisse mit Zeit und Dauer. Spaltenköpfe wie OSCAR (englisch). Am Dateiende steht eine Kommentarzeile <code># generated by astralAPNOE …</code>.</td></tr>
+    <tr><td>OSCAR Summary.csv / Sessions.csv / Details.csv</td><td>Tageszusammenfassung, eine Zeile je Session, Ereignisse mit Zeit und Dauer. Spaltenköpfe wie OSCAR (englisch). Am Dateiende steht eine Kommentarzeile <code># generated by atemAPNOE …</code>.</td></tr>
     <tr><td>Statistik als JSON</td><td>alle Tageswerte, Sessions und Kennzahlen maschinenlesbar, mit Feld <code>generator</code> (Name, Version, Repository).</td></tr>
     <tr><td>Statistik als CSV</td><td>eine Zeile je Tag für Tabellenkalkulationen; erste Zeile ist ein Kommentar mit Programm und Version.</td></tr>
     <tr><td>Bericht als Markdown</td><td>lesbarer Textbericht, z. B. für Notizen.</td></tr>
@@ -182,7 +182,7 @@
   <p><strong>Ihre Therapiedaten sind Gesundheitsdaten</strong> – eine besonders geschützte Kategorie personenbezogener Daten (Art. 9 DSGVO).</p>
 </div>
 <ul>
-  <li>astralAPNOE verarbeitet alles <strong>lokal im Browser</strong>. Die Seite lädt keine externen Dateien, nutzt keine Analyse- oder Tracking-Dienste und kann technisch keine Verbindungen aufbauen (Content-Security-Policy <code>connect-src 'none'</code>).</li>
+  <li>atemAPNOE verarbeitet alles <strong>lokal im Browser</strong>. Die Seite lädt keine externen Dateien, nutzt keine Analyse- oder Tracking-Dienste und kann technisch keine Verbindungen aufbauen (Content-Security-Policy <code>connect-src 'none'</code>).</li>
   <li>Die Daten liegen nur im Arbeitsspeicher und verschwinden beim Schließen des Tabs. Gespeichert werden lediglich Anzeige-Einstellungen.</li>
   <li><strong>Seriennummer</strong> und <strong>Diagnose/Körpergröße</strong> werden standardmäßig maskiert. Über „Sensible Daten“ lassen sie sich vorübergehend einblenden.</li>
   <li>Exporte, Ausdrucke und Screenshots enthalten Gesundheitsdaten. Überlegen Sie vor dem Weitergeben, wer sie erhält, und verschicken Sie sie möglichst nicht unverschlüsselt per E-Mail.</li>
@@ -207,7 +207,7 @@
   <dt><strong>Mein Gerät ist kein Stellar 150.</strong></dt>
   <dd>Andere ResMed-Geräte nutzen ähnliche Formate, sind aber nicht getestet. Prüfen Sie die Ergebnisse kritisch, z. B. durch Vergleich mit dem Gerätedisplay oder OSCAR. Die Datenprüfung zeigt Warnungen zu unbekannten Dateien oder Werten.</dd>
   <dt><strong>Der AHI weicht vom Gerät ab.</strong></dt>
-  <dd>astralAPNOE zeigt den Gerätewert. Weicht die Nachberechnung aus den Ereignissen ab, erscheint im Selbsttest ein Hinweis – oft wegen Sessions, die über die 12-Uhr-Grenze reichen oder nicht vollständig auf der Karte sind.</dd>
+  <dd>atemAPNOE zeigt den Gerätewert. Weicht die Nachberechnung aus den Ereignissen ab, erscheint im Selbsttest ein Hinweis – oft wegen Sessions, die über die 12-Uhr-Grenze reichen oder nicht vollständig auf der Karte sind.</dd>
   <dt><strong>Uhrzeiten sind verschoben.</strong></dt>
   <dd>Das Gerät speichert keine Zeitzone. Wurde die Geräteuhr verstellt, steht das im Einstellungsverlauf.</dd>
   <dt><strong>Nach dem Neuladen sind die Daten weg.</strong></dt>
@@ -217,13 +217,13 @@
 </dl>
 
 <h2 id="haftung">13. Haftungsausschluss</h2>
-<p>astralAPNOE ist <strong>kein Medizinprodukt</strong> im Sinne der Verordnung (EU) 2017/745 (MDR) und nicht für Diagnose, Therapie, Überwachung oder Therapieentscheidungen bestimmt. Die Software wird ohne jede Gewähr bereitgestellt, ohne Zusicherung von Richtigkeit, Vollständigkeit oder Eignung für einen bestimmten Zweck. Jede Haftung für Schäden, die aus der Nutzung entstehen, ist ausgeschlossen, soweit gesetzlich zulässig. Ausführlich: <code>DISCLAIMER.md</code> im Repository.</p>
-<p>ResMed, Stellar, AirSense, AirCurve, Lumis und Astral sind Marken der ResMed Ltd. astralAPNOE steht in keiner Verbindung zu ResMed. OSCAR ist ein unabhängiges Open-Source-Projekt.</p>
+<p>atemAPNOE ist <strong>kein Medizinprodukt</strong> im Sinne der Verordnung (EU) 2017/745 (MDR) und nicht für Diagnose, Therapie, Überwachung oder Therapieentscheidungen bestimmt. Die Software wird ohne jede Gewähr bereitgestellt, ohne Zusicherung von Richtigkeit, Vollständigkeit oder Eignung für einen bestimmten Zweck. Jede Haftung für Schäden, die aus der Nutzung entstehen, ist ausgeschlossen, soweit gesetzlich zulässig. Ausführlich: <code>DISCLAIMER.md</code> im Repository.</p>
+<p>ResMed, Stellar, AirSense, AirCurve, Lumis und Astral sind Marken der ResMed Ltd. atemAPNOE steht in keiner Verbindung zu ResMed. OSCAR ist ein unabhängiges Open-Source-Projekt.</p>
 
 <h2 id="lizenz">14. Lizenz</h2>
-<p>astralAPNOE ist gemeinfrei (<strong>The Unlicense</strong>): Sie dürfen es ohne Einschränkung nutzen, kopieren, verändern und weitergeben. Die mitgelieferten Bibliotheken uPlot und jsPDF stehen unter der MIT-Lizenz (siehe <code>THIRD_PARTY_LICENSES.md</code>).</p>
+<p>atemAPNOE ist gemeinfrei (<strong>The Unlicense</strong>): Sie dürfen es ohne Einschränkung nutzen, kopieren, verändern und weitergeben. Die mitgelieferten Bibliotheken uPlot und jsPDF stehen unter der MIT-Lizenz (siehe <code>THIRD_PARTY_LICENSES.md</code>).</p>
 
-<p class="help-foot">astralAPNOE 0.1.0 · <a href="https://github.com/cgdd-code/astralAPNOE" target="_blank" rel="noopener">github.com/cgdd-code/astralAPNOE</a> · The Unlicense</p>
+<p class="help-foot">atemAPNOE 0.1.0 · <a href="https://github.com/cgdd-code/atemAPNOE" target="_blank" rel="noopener">github.com/cgdd-code/atemAPNOE</a> · The Unlicense</p>
 </main>
 </div>
 </body>
