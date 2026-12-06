@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: Unlicense -->
+<!-- Landingpage für GitHub Pages. Gebaut mit tools/build-site.js (Platzhalter __VERSION__).
+     Zweisprachig: Elemente mit data-l="de" / data-l="en", Bilder mit data-src-de / data-src-en.
+     Keine externen Ressourcen, kein Netzwerk – wie die App. -->
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; style-src 'self'; script-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>atemAPNOE – Beatmungsdaten verstehen, privat und offline</title>
+  <meta name="description" content="atemAPNOE zeigt die SD-Karten-Daten von ResMed-Beatmungsgeräten als Kurven, Statistiken und Berichte – kostenlos, gemeinfrei, komplett lokal im Browser oder als Desktop-App. / Free, offline viewer for ResMed ventilator SD card data.">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="site.css">
+  <script src="site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main"><span data-l="de">Zum Inhalt springen</span><span data-l="en">Skip to content</span></a>
+
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="#top" aria-label="atemAPNOE">
+      <img src="icon.svg" alt="" width="36" height="36">
+      <span>atem<b>APNOE</b></span>
+    </a>
+    <nav class="nav" aria-label="Navigation">
+      <a href="#features"><span data-l="de">Funktionen</span><span data-l="en">Features</span></a>
+      <a href="#privacy"><span data-l="de">Datenschutz</span><span data-l="en">Privacy</span></a>
+      <a href="#download"><span data-l="de">Download</span><span data-l="en">Download</span></a>
+      <a href="#format"><span data-l="de">Formatdoku</span><span data-l="en">Format docs</span></a>
+    </nav>
+    <div class="lang" role="group" aria-label="Sprache / Language">
+      <button type="button" data-set-lang="de" aria-pressed="true">DE</button>
+      <button type="button" data-set-lang="en" aria-pressed="false">EN</button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- ===== Hero ===== -->
+<section class="hero" id="top">
+  <div class="wrap hero-in">
+    <div class="hero-text">
+      <p class="eyebrow">
+        <span data-l="de">Für ResMed-Beatmungsgeräte · getestet mit dem Stellar 150</span>
+        <span data-l="en">For ResMed ventilators · tested with the Stellar 150</span>
+      </p>
+      <h1>
+        <span data-l="de">Ihre Beatmungsdaten verstehen –<br><em>privat, offline, kostenlos.</em></span>
+        <span data-l="en">Understand your ventilation data –<br><em>private, offline, free.</em></span>
+      </h1>
+      <p class="lead">
+        <span data-l="de">Ihr Gerät schreibt jede Nacht genaue Messwerte auf die SD-Karte. atemAPNOE macht daraus übersichtliche Kurven, Langzeit-Statistiken und Berichte für Sie und Ihre Ärztin oder Ihren Arzt. Alles bleibt auf Ihrem Rechner.</span>
+        <span data-l="en">Your device records detailed readings to its SD card every night. atemAPNOE turns them into clear charts, long-term statistics and reports for you and your doctor. Everything stays on your computer.</span>
+      </p>
+      <div class="cta">
+        <a class="btn btn-primary" href="app/">
+          <span data-l="de">Jetzt im Browser öffnen</span><span data-l="en">Open in your browser</span>
+        </a>
+        <a class="btn btn-ghost" href="#download">
+          <span data-l="de">Für Windows &amp; Mac laden</span><span data-l="en">Get it for Windows &amp; Mac</span>
+        </a>
+      </div>
+      <ul class="trust">
+        <li><span data-l="de"><b>100 % lokal</b> – keine Daten verlassen Ihren Rechner</span><span data-l="en"><b>100 % local</b> – no data leaves your computer</span></li>
+        <li><span data-l="de"><b>Kein Konto</b>, keine Installation nötig</span><span data-l="en"><b>No account</b>, no installation needed</span></li>
+        <li><span data-l="de"><b>Gemeinfrei</b> – offener Quellcode, kostenlos</span><span data-l="en"><b>Public domain</b> – open source, free</span></li>
+      </ul>
+    </div>
+    <figure class="hero-shot shot">
+      <img src="img/de/02-daily.png" data-src-de="img/de/02-daily.png" data-src-en="img/en/02-daily.png"
+           data-alt-de="Tagesansicht von atemAPNOE mit Kennzahlen und synchronisierten Kurven einer Nacht"
+           data-alt-en="atemAPNOE daily view with key figures and synchronised charts of one night"
+           alt="Tagesansicht von atemAPNOE mit Kennzahlen und synchronisierten Kurven einer Nacht" width="1440" height="900">
+    </figure>
+  </div>
+</section>
+
+<!-- ===== Ehrlich gesagt ===== -->
+<section class="honest" aria-labelledby="honest-h">
+  <div class="wrap">
+    <div class="honest-box">
+      <h2 id="honest-h"><span data-l="de">Ehrlich gesagt</span><span data-l="en">To be honest</span></h2>
+      <ul>
+        <li data-l="de"><b>Mit KI geschrieben.</b> atemAPNOE ist ein privates Projekt, das weitgehend mit einem KI-Programmierassistenten entstanden ist. Es wurde nicht formal geprüft oder zertifiziert.</li>
+        <li data-l="en"><b>Written with AI.</b> atemAPNOE is a private project, built largely with an AI coding assistant. It has not been formally reviewed or certified.</li>
+        <li data-l="de"><b>Getestet nur mit einem Gerät:</b> einem ResMed Stellar 150. Andere Modelle (AirSense, AirCurve, Lumis, Astral …) können falsch oder unvollständig angezeigt werden.</li>
+        <li data-l="en"><b>Tested with one device only:</b> a ResMed Stellar 150. Other models (AirSense, AirCurve, Lumis, Astral …) may be shown wrongly or incompletely.</li>
+        <li data-l="de"><b>Kein Medizinprodukt.</b> Bitte treffen oder ändern Sie keine Therapieentscheidungen damit. Sprechen Sie mit Ihrer Ärztin, Ihrem Arzt oder Ihrem Versorger.</li>
+        <li data-l="en"><b>Not a medical device.</b> Please do not make or change therapy decisions based on it. Talk to your doctor or your care provider.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ===== In 3 Schritten ===== -->
+<section class="steps-sec" aria-labelledby="steps-h">
+  <div class="wrap">
+    <h2 id="steps-h" class="center"><span data-l="de">In drei Schritten zur Auswertung</span><span data-l="en">Three steps to your results</span></h2>
+    <ol class="steps">
+      <li>
+        <span class="num">1</span>
+        <h3><span data-l="de">Karte kopieren</span><span data-l="en">Copy the card</span></h3>
+        <p data-l="de">SD-Karte aus dem Gerät nehmen und den Inhalt in einen Ordner auf Ihrem Rechner kopieren. So bleibt das Original unberührt.</p>
+        <p data-l="en">Take the SD card out of the device and copy its contents to a folder on your computer. The original stays untouched.</p>
+      </li>
+      <li>
+        <span class="num">2</span>
+        <h3><span data-l="de">Ordner wählen</span><span data-l="en">Pick the folder</span></h3>
+        <p data-l="de">atemAPNOE öffnen und den Ordner auswählen oder einfach ins Fenster ziehen. Gelesen wird nur auf Ihrem Rechner.</p>
+        <p data-l="en">Open atemAPNOE and choose the folder, or simply drag it into the window. It is only read on your computer.</p>
+      </li>
+      <li>
+        <span class="num">3</span>
+        <h3><span data-l="de">Auswerten</span><span data-l="en">Explore</span></h3>
+        <p data-l="de">Nächte ansehen, Zeiträume vergleichen und auf Wunsch einen Bericht als PDF für den nächsten Arzttermin erstellen.</p>
+        <p data-l="en">Look at nights, compare periods and, if you like, create a PDF report for your next appointment.</p>
+      </li>
+    </ol>
+    <figure class="shot shot-wide">
+      <img loading="lazy" src="img/de/01-start.png" data-src-de="img/de/01-start.png" data-src-en="img/en/01-start.png"
+           data-alt-de="Startseite: SD-Karte oder Ordner auswählen" data-alt-en="Start page: choose SD card or folder"
+           alt="Startseite: SD-Karte oder Ordner auswählen" width="1440" height="900">
+    </figure>
+  </div>
+</section>
+
+<!-- ===== Funktionen ===== -->
+<section id="features" class="features" aria-labelledby="features-h">
+  <div class="wrap">
+    <h2 id="features-h" class="center"><span data-l="de">Was atemAPNOE für Sie sichtbar macht</span><span data-l="en">What atemAPNOE makes visible</span></h2>
+    <p class="center sub">
+      <span data-l="de">Alle Bilder zeigen erfundene Beispieldaten.</span>
+      <span data-l="en">All pictures show made-up sample data.</span>
+    </p>
+
+    <article class="feature">
+      <div class="f-text">
+        <h3><span data-l="de">Jede Nacht im Detail</span><span data-l="en">Every night in detail</span></h3>
+        <p data-l="de">Auf einen Blick: wie lange Sie das Gerät genutzt haben, wie viele Atemaussetzer es gezählt hat (AHI), wie dicht die Maske war und welche Drücke anlagen. Darunter liegen die Kurven der Nacht, alle auf derselben Zeitachse: Atemfluss, Maskendruck, Leckage, Atemvolumen, Atemfrequenz und, mit Fingerclip-Oximeter, Sauerstoffsättigung und Puls.</p>
+        <p data-l="en">At a glance: how long you used the device, how many breathing pauses it counted (AHI), how well the mask sealed and which pressures were applied. Below are the night's charts, all on one time axis: flow, mask pressure, leak, tidal volume, breathing rate and, with a finger-clip oximeter, oxygen saturation and pulse.</p>
+        <ul class="ticks">
+          <li data-l="de">Kalender zeigt, an welchen Tagen Daten vorliegen</li>
+          <li data-l="en">Calendar shows which days have data</li>
+          <li data-l="de">Ereignisse wie Apnoen als Markierungen über allen Kurven</li>
+          <li data-l="en">Events such as apnoeas marked across all charts</li>
+        </ul>
+      </div>
+      <figure class="shot">
+        <img loading="lazy" src="img/de/02-daily.png" data-src-de="img/de/02-daily.png" data-src-en="img/en/02-daily.png"
+             data-alt-de="Tagesansicht mit Kurven" data-alt-en="Daily view with charts" alt="Tagesansicht mit Kurven" width="1440" height="900">
+      </figure>
+    </article>
+
+    <article class="feature rev">
+      <div class="f-text">
+        <h3><span data-l="de">Bis auf den einzelnen Atemzug zoomen</span><span data-l="en">Zoom in to a single breath</span></h3>
+        <p data-l="de">Mit der Maus einen Bereich aufziehen, und schon sehen Sie fünf Minuten statt acht Stunden. Ein Fadenkreuz zeigt alle Werte zum selben Zeitpunkt. Ein Doppelklick bringt die ganze Nacht zurück. Alles geht auch per Tastatur.</p>
+        <p data-l="en">Drag across an area and you see five minutes instead of eight hours. A crosshair shows every value at the same moment. Double-click to see the whole night again. Everything also works with the keyboard.</p>
+      </div>
+      <figure class="shot">
+        <img loading="lazy" src="img/de/03-zoom-tooltip.png" data-src-de="img/de/03-zoom-tooltip.png" data-src-en="img/en/03-zoom-tooltip.png"
+             data-alt-de="Auf fünf Minuten gezoomte Kurven mit Tooltip" data-alt-en="Charts zoomed to five minutes with tooltip" alt="Auf fünf Minuten gezoomte Kurven mit Tooltip" width="1440" height="900">
+      </figure>
+    </article>
+
+    <article class="feature">
+      <div class="f-text">
+        <h3><span data-l="de">Den Verlauf über Wochen und Monate sehen</span><span data-l="en">See the trend over weeks and months</span></h3>
+        <p data-l="de">Wie regelmäßig nutze ich das Gerät? Wie entwickeln sich AHI und Leckage? Die Langzeit-Statistik fasst 7, 30, 90 Tage oder einen frei gewählten Zeitraum in Kacheln und Verlaufskurven zusammen. Ein Klick auf einen Tag öffnet seine Details.</p>
+        <p data-l="en">How regularly do I use the device? How are AHI and leak developing? Long-term statistics sum up 7, 30, 90 days or any period you choose in tiles and trend charts. Click a day to open its details.</p>
+      </div>
+      <figure class="shot">
+        <img loading="lazy" src="img/de/06-overview.png" data-src-de="img/de/06-overview.png" data-src-en="img/en/06-overview.png"
+             data-alt-de="Langzeit-Statistik mit Kennzahlen-Kacheln und Verläufen" data-alt-en="Long-term statistics with key-figure tiles and trends" alt="Langzeit-Statistik mit Kennzahlen-Kacheln und Verläufen" width="1440" height="900">
+      </figure>
+    </article>
+
+    <article class="feature rev">
+      <div class="f-text">
+        <h3><span data-l="de">Ihr eigenes Langzeit-Archiv</span><span data-l="en">Your own long-term archive</span></h3>
+        <p data-l="de">Das Gerät hebt detaillierte Nächte nur eine begrenzte Zeit auf. Wenn Sie möchten, bewahrt atemAPNOE jeden Import dauerhaft auf Ihrem Rechner auf und ergänzt das Archiv mit jeder neuen Kartenkopie. Vorher zeigt ein Prüfbericht genau, was neu ist, was bestätigt wird und wo etwas nicht zusammenpasst. Überschrieben wird nichts.</p>
+        <p data-l="en">The device keeps detailed nights only for a limited time. If you wish, atemAPNOE keeps every import on your computer and adds each new copy of the card to the archive. A check report first shows exactly what is new, what is confirmed and where something does not match. Nothing is overwritten.</p>
+        <ul class="ticks">
+          <li data-l="de">freiwillig, standardmäßig aus</li>
+          <li data-l="en">optional, off by default</li>
+          <li data-l="de">Sicherungsdatei zum Aufbewahren oder für den Umzug auf einen anderen Rechner</li>
+          <li data-l="en">backup file for safekeeping or moving to another computer</li>
+        </ul>
+      </div>
+      <figure class="shot">
+        <img loading="lazy" src="img/de/15-archive-preview.png" data-src-de="img/de/15-archive-preview.png" data-src-en="img/en/15-archive-preview.png"
+             data-alt-de="Prüfbericht vor dem Speichern ins Archiv" data-alt-en="Check report before saving to the archive" alt="Prüfbericht vor dem Speichern ins Archiv" width="1440" height="900">
+      </figure>
+    </article>
+
+    <article class="feature">
+      <div class="f-text">
+        <h3><span data-l="de">Berichte für den Arzttermin</span><span data-l="en">Reports for your appointment</span></h3>
+        <p data-l="de">Ein PDF mit Kennzahlen und Kurven, ein ausführlicher Nachtbericht mit einer Seite pro Stunde, ein lesbarer Text-Bericht oder Tabellen für die Tabellenkalkulation. Für Fortgeschrittene gibt es CSV-Dateien im Format von OSCAR, einem verbreiteten freien Auswerteprogramm. Seriennummer, Diagnose und Körpergröße bleiben draußen, solange Sie sie nicht ausdrücklich hinzunehmen.</p>
+        <p data-l="en">A PDF with key figures and charts, a detailed night report with one page per hour, a readable text report or tables for your spreadsheet. For advanced users there are CSV files in the format of OSCAR, a widely used free analysis program. Serial number, diagnosis and body height stay out unless you explicitly add them.</p>
+      </div>
+      <figure class="shot">
+        <img loading="lazy" src="img/de/12-pdf-report.png" data-src-de="img/de/12-pdf-report.png" data-src-en="img/en/12-pdf-report.png"
+             data-alt-de="Erste Seite eines PDF-Berichts" data-alt-en="First page of a PDF report" alt="Erste Seite eines PDF-Berichts" width="989" height="1400">
+      </figure>
+    </article>
+
+    <div class="grid3">
+      <figure class="card shot">
+        <img loading="lazy" src="img/de/07-table-days.png" data-src-de="img/de/07-table-days.png" data-src-en="img/en/07-table-days.png"
+             data-alt-de="Tabelle der Tageswerte" data-alt-en="Table of daily values" alt="Tabelle der Tageswerte" width="1440" height="900">
+        <figcaption>
+          <b><span data-l="de">Alle Zahlen als Tabelle</span><span data-l="en">All numbers as tables</span></b>
+          <span data-l="de">Tage, Sitzungen, Ereignisse, einzelne Atemzüge und Geräteeinstellungen, sortierbar.</span>
+          <span data-l="en">Days, sessions, events, single breaths and device settings, sortable.</span>
+        </figcaption>
+      </figure>
+      <figure class="card shot">
+        <img loading="lazy" src="img/de/08-data-check.png" data-src-de="img/de/08-data-check.png" data-src-en="img/en/08-data-check.png"
+             data-alt-de="Datenprüfung der eingelesenen Dateien" data-alt-en="Data check of the imported files" alt="Datenprüfung der eingelesenen Dateien" width="1440" height="900">
+        <figcaption>
+          <b><span data-l="de">Nachvollziehbar</span><span data-l="en">Transparent</span></b>
+          <span data-l="de">Die Datenprüfung kontrolliert jede Datei und rechnet den AHI des Geräts selbst nach.</span>
+          <span data-l="en">The data check verifies every file and recomputes the device's AHI itself.</span>
+        </figcaption>
+      </figure>
+      <figure class="card shot">
+        <img loading="lazy" src="img/de/04-dark.png" data-src-de="img/de/04-dark.png" data-src-en="img/en/04-dark.png"
+             data-alt-de="Dunkles Farbschema" data-alt-en="Dark colour scheme" alt="Dunkles Farbschema" width="1440" height="900">
+        <figcaption>
+          <b><span data-l="de">Hell oder dunkel</span><span data-l="en">Light or dark</span></b>
+          <span data-l="de">Folgt Ihrem System. Oberfläche und Exporte auf Deutsch oder Englisch.</span>
+          <span data-l="en">Follows your system. Interface and exports in German or English.</span>
+        </figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Datenschutz ===== -->
+<section id="privacy" class="privacy" aria-labelledby="privacy-h">
+  <div class="wrap">
+    <h2 id="privacy-h" class="center"><span data-l="de">Ihre Gesundheitsdaten gehören Ihnen</span><span data-l="en">Your health data belongs to you</span></h2>
+    <div class="grid3">
+      <div class="pcard">
+        <h3><span data-l="de">Kein Netzwerk</span><span data-l="en">No network</span></h3>
+        <p data-l="de">atemAPNOE kann technisch gar keine Verbindungen ins Internet aufbauen: Eine Sicherheitsregel im Browser sperrt das, und automatische Tests prüfen es bei jeder Änderung. Kein Server, keine Werbung, keine Analyse.</p>
+        <p data-l="en">atemAPNOE technically cannot connect to the internet at all: a browser security rule blocks it, and automated tests check this with every change. No server, no ads, no tracking.</p>
+      </div>
+      <div class="pcard">
+        <h3><span data-l="de">Sparsam von Haus aus</span><span data-l="en">Private by default</span></h3>
+        <p data-l="de">Seriennummer, Diagnose und Körpergröße sind ausgeblendet und kommen nicht in Exporte, außer Sie wählen das. Ohne Archiv ist beim Schließen des Fensters alles wieder weg.</p>
+        <p data-l="en">Serial number, diagnosis and body height are hidden and kept out of exports unless you choose otherwise. Without the archive, everything is gone when you close the window.</p>
+      </div>
+      <div class="pcard">
+        <h3><span data-l="de">Auch online lokal</span><span data-l="en">Local even online</span></h3>
+        <p data-l="de">Die Browser-Version auf dieser Website lädt nur das Programm. Ihre Karte wird trotzdem ausschließlich auf Ihrem Rechner gelesen. Wenn Sie das Archiv nutzen, liegt es unverschlüsselt im Speicher Ihres Browsers für diese Website.</p>
+        <p data-l="en">The browser version on this website only loads the program. Your card is still read on your computer only. If you use the archive, it is stored unencrypted in your browser's storage for this website.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Download ===== -->
+<section id="download" class="download" aria-labelledby="download-h">
+  <div class="wrap">
+    <h2 id="download-h" class="center"><span data-l="de">So nutzen Sie atemAPNOE</span><span data-l="en">How to use atemAPNOE</span></h2>
+    <p class="center sub">
+      <span data-l="de">Version __VERSION__ · überall dieselben Funktionen · kostenlos</span>
+      <span data-l="en">Version __VERSION__ · same features everywhere · free</span>
+    </p>
+    <div class="grid3 dl">
+      <div class="dcard featured">
+        <h3><span data-l="de">Im Browser</span><span data-l="en">In the browser</span></h3>
+        <p data-l="de">Sofort loslegen, ohne Installation. Läuft in aktuellen Versionen von Chrome, Edge, Firefox und Safari.</p>
+        <p data-l="en">Start right away, nothing to install. Works in current Chrome, Edge, Firefox and Safari.</p>
+        <a class="btn btn-primary" href="app/"><span data-l="de">Im Browser öffnen</span><span data-l="en">Open in browser</span></a>
+        <p class="small" data-l="de">Ganz ohne Internet: <a href="https://github.com/cgdd-code/atemAPNOE/archive/refs/heads/main.zip">Quellcode als ZIP</a> laden, entpacken und <code>index.html</code> doppelklicken.</p>
+        <p class="small" data-l="en">Fully offline: download the <a href="https://github.com/cgdd-code/atemAPNOE/archive/refs/heads/main.zip">source as ZIP</a>, unpack it and double-click <code>index.html</code>.</p>
+      </div>
+      <div class="dcard">
+        <h3>macOS</h3>
+        <p data-l="de">Eigenständiges Programm für Intel- und Apple-Silicon-Macs.</p>
+        <p data-l="en">Standalone app for Intel and Apple silicon Macs.</p>
+        <a class="btn btn-dark" href="https://github.com/cgdd-code/atemAPNOE/releases/latest/download/atemAPNOE-__VERSION__-universal.dmg"><span data-l="de">Für Mac laden (.dmg)</span><span data-l="en">Download for Mac (.dmg)</span></a>
+        <p class="small" data-l="de">Erster Start (ab macOS 15): Systemeinstellungen → Datenschutz &amp; Sicherheit → „Trotzdem öffnen“. Ältere Versionen: Rechtsklick auf die App → Öffnen.</p>
+        <p class="small" data-l="en">First launch (macOS 15 and later): System Settings → Privacy &amp; Security → “Open Anyway”. Older versions: right-click the app → Open.</p>
+      </div>
+      <div class="dcard">
+        <h3>Windows</h3>
+        <p data-l="de">Installationsprogramm für Windows 10 und 11 (64 Bit).</p>
+        <p data-l="en">Installer for Windows 10 and 11 (64-bit).</p>
+        <a class="btn btn-dark" href="https://github.com/cgdd-code/atemAPNOE/releases/latest/download/atemAPNOE-Setup-__VERSION__.exe"><span data-l="de">Für Windows laden (.exe)</span><span data-l="en">Download for Windows (.exe)</span></a>
+        <p class="small" data-l="de">Erster Start: im blauen Fenster „Weitere Informationen“ → „Trotzdem ausführen“.</p>
+        <p class="small" data-l="en">First launch: in the blue window click “More info” → “Run anyway”.</p>
+      </div>
+    </div>
+    <div class="note">
+      <p data-l="de"><b>Warum warnt mein Computer?</b> Die Desktop-Programme sind nicht „signiert“. Eine Signatur ist eine Art Ausweis des Herausgebers, den Apple und Microsoft nur gegen Jahresgebühr ausstellen. Dieses private Projekt kauft keinen. Die Warnung heißt also nicht, dass etwas Schädliches gefunden wurde, sondern nur, dass das System den Herausgeber nicht kennt. Laden Sie die Programme deshalb nur von hier oder von der <a href="https://github.com/cgdd-code/atemAPNOE/releases">Release-Seite auf GitHub</a>. Automatische Updates gibt es nicht; eine neue Version ersetzt einfach die alte, Ihr Archiv bleibt erhalten.</p>
+      <p data-l="en"><b>Why does my computer show a warning?</b> The desktop apps are not “signed”. A signature is a kind of publisher ID that Apple and Microsoft only issue for a yearly fee. This private project does not buy one. So the warning does not mean anything harmful was found, only that the system does not know the publisher. That is why you should only download the apps from here or from the <a href="https://github.com/cgdd-code/atemAPNOE/releases">release page on GitHub</a>. There are no automatic updates; a new version simply replaces the old one and your archive is kept.</p>
+      <p class="small">
+        <a href="app/help/de.html" data-l="de">Ausführliche Benutzeranleitung</a>
+        <a href="app/help/en.html" data-l="en">Detailed user guide</a>
+        ·
+        <a href="https://github.com/cgdd-code/atemAPNOE/releases"><span data-l="de">Alle Versionen</span><span data-l="en">All versions</span></a>
+        ·
+        <a href="https://github.com/cgdd-code/atemAPNOE/blob/main/CHANGELOG.md"><span data-l="de">Änderungen</span><span data-l="en">Changelog</span></a>
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Formatdokumentation ===== -->
+<section id="format" class="format" aria-labelledby="format-h">
+  <div class="wrap">
+    <div class="format-in">
+      <p class="eyebrow light"><span data-l="de">Für Entwicklerinnen und Entwickler</span><span data-l="en">For developers</span></p>
+      <h2 id="format-h"><span data-l="de">Das SD-Karten-Format des Stellar 150, offen dokumentiert</span><span data-l="en">The Stellar 150 SD card format, openly documented</span></h2>
+      <p class="lead" data-l="de">Für atemAPNOE wurde jede Datei einer Stellar-150-Karte Byte für Byte untersucht und in einem unabhängigen Audit nachgeprüft. Das Ergebnis ist eine eigenständige Referenz: alles, was man braucht, um einen eigenen Parser in jeder Programmiersprache zu schreiben, auch ganz ohne atemAPNOE. Sie enthält <b>keine echten Daten</b>; alle Beispielwerte sind erfunden. Die Dokumente sind auf Englisch.</p>
+      <p class="lead" data-l="en">For atemAPNOE, every file on a Stellar 150 card was examined byte by byte and checked again in an independent audit. The result is a standalone reference: everything you need to write your own parser in any language, even without atemAPNOE. It contains <b>no real data</b>; every example value is invented.</p>
+
+      <h3 class="kh"><span data-l="de">Die wichtigsten Erkenntnisse</span><span data-l="en">Key findings</span></h3>
+      <div class="findings">
+        <div>
+          <b><span data-l="de">Standard-EDF</span><span data-l="en">Standard EDF</span></b>
+          <p data-l="de">Die Messdateien sind normales EDF/EDF+ mit Standard-Offsets. Die Dateigröße lässt sich exakt aus dem Header prüfen.</p>
+          <p data-l="en">The measurement files are plain EDF/EDF+ with standard offsets. File size can be checked exactly against the header.</p>
+        </div>
+        <div>
+          <b><span data-l="de">Sitzungsende</span><span data-l="en">Session end</span></b>
+          <p data-l="de">Das Ende steht in der Annotation <code>Recording ends</code> (EVE/BBB). Die Wellenform-Dateien sind am Ende aufgefüllt; Sitzungen überlappen nicht.</p>
+          <p data-l="en">The end is the <code>Recording ends</code> annotation (EVE/BBB). Waveform files are zero-padded at the end; sessions do not overlap.</p>
+        </div>
+        <div>
+          <b><span data-l="de">Zeit ohne Zeitzone</span><span data-l="en">Time without a zone</span></b>
+          <p data-l="de">Alle Zeiten sind lokale Gerätezeit. Ein Nutzungstag läuft von 12 bis 12 Uhr. <code>Time:a:b</code> im Änderungsprotokoll ist eine Uhrumstellung.</p>
+          <p data-l="en">All times are local device time. A usage day runs from noon to noon. <code>Time:a:b</code> in the change log is a clock change.</p>
+        </div>
+        <div>
+          <b><span data-l="de">„Nicht gemessen“</span><span data-l="en">“Not recorded”</span></b>
+          <p data-l="de">Werte außerhalb des digitalen Bereichs bedeuten „fehlt“: −1 für Puls/SpO₂ ohne Oximeter, 255 in der Tagesübersicht, oft 0 in leeren Tagen.</p>
+          <p data-l="en">Values outside the digital range mean “missing”: −1 for pulse/SpO₂ without an oximeter, 255 in the daily summary, often 0 on empty days.</p>
+        </div>
+        <div>
+          <b><span data-l="de">Ereignisse und AHI</span><span data-l="en">Events and AHI</span></b>
+          <p data-l="de">Apnoen haben eine Dauer (etwa 10–18 s), Hypopnoen nicht. Der AHI des Geräts lässt sich aus den Einzelereignissen exakt nachrechnen.</p>
+          <p data-l="en">Apnoeas have a duration (about 10–18 s), hypopnoeas do not. The device's AHI can be recomputed exactly from the single events.</p>
+        </div>
+        <div>
+          <b><span data-l="de">Einstellungen</span><span data-l="en">Settings</span></b>
+          <p data-l="de"><code>.tgt</code>-Dateien speichern Zahlen als Hex-Text und sind mit CRC-32 gesichert. Änderungen werden als <code>Schlüssel:alt:neu</code> protokolliert.</p>
+          <p data-l="en"><code>.tgt</code> files store numbers as hex text and are protected by CRC-32. Changes are logged as <code>Key:old:new</code>.</p>
+        </div>
+        <div>
+          <b><span data-l="de">Mehr als Messwerte</span><span data-l="en">More than readings</span></b>
+          <p data-l="de">Die Karte enthält auch Diagnose, Körpergröße und in vielen Dateien die Seriennummer. Die Referenz listet jede Fundstelle.</p>
+          <p data-l="en">The card also holds the diagnosis, body height and, in many files, the serial number. The reference lists every location.</p>
+        </div>
+        <div>
+          <b><span data-l="de">Fehler, die man vermeiden sollte</span><span data-l="en">Mistakes to avoid</span></b>
+          <p data-l="de">Eine Errata-Liste mit 16 naheliegenden Irrtümern, die das Audit korrigiert hat, und eine Liste offener Fragen. Jede Aussage trägt ein Vertrauenslabel (verifiziert, Hypothese, extern bestätigt).</p>
+          <p data-l="en">An errata list of 16 tempting mistakes the audit corrected, plus open questions. Every statement carries a confidence label (verified, hypothesis, externally confirmed).</p>
+        </div>
+      </div>
+
+      <div class="cta">
+        <a class="btn btn-light" href="https://github.com/cgdd-code/atemAPNOE/blob/main/docs/RESMED_STELLAR150_FORMAT_REFERENCE.md">
+          <span data-l="de">Vollständige Formatreferenz lesen</span><span data-l="en">Read the full format reference</span>
+        </a>
+        <a class="btn btn-outline-light" href="https://github.com/cgdd-code/atemAPNOE/blob/main/docs/FORMAT.md">
+          <span data-l="de">Kurzüberblick (FORMAT.md)</span><span data-l="en">Short overview (FORMAT.md)</span>
+        </a>
+      </div>
+      <p class="small light" data-l="de">Ergänzungen sind willkommen, mit nachvollziehbarem Nachweis und ohne echte Werte.</p>
+      <p class="small light" data-l="en">Contributions are welcome, with a reproducible proof and without real values.</p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div>
+      <p><b>atemAPNOE</b> __VERSION__ ·
+        <a href="https://github.com/cgdd-code/atemAPNOE">GitHub</a> ·
+        <a href="https://github.com/cgdd-code/atemAPNOE/blob/main/LICENSE"><span data-l="de">Lizenz: The Unlicense (gemeinfrei)</span><span data-l="en">License: The Unlicense (public domain)</span></a> ·
+        <a href="https://github.com/cgdd-code/atemAPNOE/blob/main/DISCLAIMER.md"><span data-l="de">Haftungsausschluss</span><span data-l="en">Disclaimer</span></a>
+      </p>
+      <p class="small" data-l="de">Kein Medizinprodukt. Bereitgestellt „wie besehen“, ohne Gewähr. ResMed, Stellar, AirSense, AirCurve, Lumis und Astral sind Marken der ResMed Ltd. Dieses Projekt steht in keiner Verbindung zu ResMed oder OSCAR.</p>
+      <p class="small" data-l="en">Not a medical device. Provided “as is”, without warranty. ResMed, Stellar, AirSense, AirCurve, Lumis and Astral are trademarks of ResMed Ltd. This project is not affiliated with ResMed or OSCAR.</p>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

@@ -3,6 +3,12 @@
 All notable changes to atemAPNOE are documented here.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) · Versioning: [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- **Website on GitHub Pages** (`site/`, German/English): explains the features with screenshots, links the desktop downloads, points out the honest limitations and summarises the Stellar 150 format documentation. Built by `tools/build-site.js` (`npm run site`) and deployed by `.github/workflows/pages.yml`.
+- **The app runs directly from the website** under `/app/` – still fully local, no network access.
+
 ## [0.3.0] – 2026-12-06
 
 ### Added

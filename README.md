@@ -4,6 +4,8 @@
 
 Offline browser app to analyse and visualise the data of ResMed ventilators – daily charts, long-term statistics, data tables and exports (OSCAR CSV, JSON, CSV, Markdown, PDF). One HTML file, opened by double-click: no server, no installation, no account, no network.
 
+**Website: [cgdd-code.github.io/atemAPNOE](https://cgdd-code.github.io/atemAPNOE/)** · **[Open the app in your browser](https://cgdd-code.github.io/atemAPNOE/app/)**
+
 Version **0.3.0** · [Changelog](CHANGELOG.md) · [User guide (EN)](help/en.html) · [Benutzeranleitung (DE)](help/de.html) · License: [The Unlicense](LICENSE)
 
 > [!WARNING]

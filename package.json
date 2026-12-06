@@ -17,7 +17,8 @@
     "screenshots": "node tools/screenshots.js",
     "check-version": "node tools/check-version.js",
     "desktop": "electron .",
-    "dist:mac": "electron-builder --mac --universal --publish never"
+    "dist:mac": "electron-builder --mac --universal --publish never",
+    "site": "node tools/build-site.js"
   },
   "devDependencies": {
     "electron": "^45.6.1",

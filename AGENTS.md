@@ -50,6 +50,8 @@ js/exporters/         OSCAR CSV, JSON/CSV/Markdown, PDF (jsPDF), PDF hourly repo
 js/app.js             wiring: import flow, archive flow, menus, state → UI
 electron/             Electron desktop shell (see "Desktop shell"): atemapnoe:// protocol, sandboxed window
 help/                 user guides de/en (screenshots from docs/screenshots/)
+site/                 GitHub Pages landing page (de/en in one file, data-l="de|en"); built by tools/build-site.js
+                      together with the app under /app/, deployed by .github/workflows/pages.yml
 demo-data/            synthetic card (generated); demo-data-parts/: synthetic partial exports for archive tests
 tools/                make-demo-data.js, screenshots.js, make-icon.js (Playwright), check-version.js
 tests/                run-tests.js, archive-tests.js, load-app.js (loads app scripts into a Node vm)
@@ -66,6 +68,7 @@ npm run screenshots      # needs: npm install && npx playwright install chromium
 npm run check-version    # package.json, js/core/version.js and CHANGELOG.md must agree
 npm run desktop          # Electron app from source (needs npm install)
 npm run dist:mac         # universal macOS .dmg → out/ (electron-builder, --publish never)
+npm run site             # build the GitHub Pages site → _site/ (landing page + app under /app/)
 ```
 
 `npm test` loads the app scripts into a DOM-less Node `vm` (`tests/load-app.js`) – only the files listed in `APP_SCRIPTS` are covered, not `js/views/**` or `js/app.js`. It also fails when `package.json`, `js/core/version.js` and the current version heading in `CHANGELOG.md` disagree.
@@ -107,7 +110,7 @@ npm run dist:mac         # universal macOS .dmg → out/ (electron-builder, --pu
 1. `npm test` passes, with no missing translations.
 2. Optional: if you changed the UI, open `index.html?i18n-debug` with `demo-data/` (and `demo-data-parts/` for the archive) in a browser and check the console. For non-trivial renderer changes (charts, exports, dialogs), a short Playwright/Chromium run against `demo-data/` – import, click through, download – catches what the Node tests cannot see (they run without DOM).
 3. User-visible changes are recorded in `CHANGELOG.md` under `[Unreleased]`.
-4. **The four user documents always describe the current state of the project:** `README.md`, `README.de.md`, `help/en.html`, `help/de.html`. Features, exports, limitations, download and start instructions must match the code in the same change – never leave them describing the previous state. (Example: since the first published tag, users download the desktop apps from GitHub *Releases*, not from workflow artifacts.) Update screenshots when the UI changes.
+4. **The four user documents always describe the current state of the project:** `README.md`, `README.de.md`, `help/en.html`, `help/de.html`. Features, exports, limitations, download and start instructions must match the code in the same change – never leave them describing the previous state. (Example: since the first published tag, users download the desktop apps from GitHub *Releases*, not from workflow artifacts.) Update screenshots when the UI changes. The landing page `site/index.html` counts as a fifth user document: keep its feature list, download links and format summary in step, in both languages.
 5. Releases:
    - bump `js/core/version.js`, `package.json`, the CHANGELOG, the help-page footers and the version lines in both READMEs
    - run `npm run check-version`

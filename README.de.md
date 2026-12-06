@@ -4,6 +4,8 @@
 
 Offline-Browser-App zur Auswertung und Visualisierung der SD-Karten-Daten von ResMed-Beatmungsgeräten – Tageskurven, Langzeit-Statistik, Datentabellen und Exporte (OSCAR-CSV, JSON, CSV, Markdown, PDF). Eine HTML-Datei, per Doppelklick geöffnet: kein Server, keine Installation, kein Konto, kein Netzwerk.
 
+**Webseite: [cgdd-code.github.io/atemAPNOE](https://cgdd-code.github.io/atemAPNOE/)** · **[App direkt im Browser öffnen](https://cgdd-code.github.io/atemAPNOE/app/)**
+
 Version **0.3.0** · [Changelog](CHANGELOG.md) · [Benutzeranleitung (DE)](help/de.html) · [User guide (EN)](help/en.html) · Lizenz: [The Unlicense](LICENSE)
 
 > [!WARNING]

@@ -124,5 +124,14 @@ const { check, done } = checker();
   const bFiles = (pkg.build && pkg.build.files || []).map(String);
   const bad = bFiles.filter(f => /^(\*\*\/\*|\*|\.)$/.test(f) || /^(resmed|tests|tools|demo-data|demo-data-parts)(\/|$)/.test(f) || /^docs\/(?!screenshots\/\*\*\/\*$)/.test(f));
   check('Desktop-Paket: nur die Whitelist, keine Rohdaten', bFiles.length > 0 && bad.length === 0, bad.join(', '));
+  // Landingpage (site/, GitHub Pages): keine externen Ressourcen, kein Netzwerk, Links nur ins Repo
+  const siteDir = path.join(ROOT, 'site');
+  const siteCode = fs.readdirSync(siteDir).filter(f => /\.(html|css|js)$/.test(f)).map(f => fs.readFileSync(path.join(siteDir, f), 'utf8')).join('\n');
+  check('Landingpage: keine Netzwerk-APIs', !/\bfetch\(|XMLHttpRequest|WebSocket|sendBeacon|EventSource|importScripts/.test(siteCode));
+  check('Landingpage: keine externen URLs außer Repo', [...siteCode.matchAll(/https?:\/\/[^\s'"`)<]+/g)].every(m => m[0].startsWith(A.repo)));
+  check('Landingpage: CSP sperrt Netzwerk', /connect-src 'none'/.test(siteCode));
+  const siteHtml = fs.readFileSync(path.join(siteDir, 'index.html'), 'utf8');
+  const unpaired = [...siteHtml.matchAll(/data-l="(de|en)"/g)].reduce((n, m) => n + (m[1] === 'de' ? 1 : -1), 0);
+  check('Landingpage: jeder deutsche Text hat ein englisches Gegenstück', unpaired === 0, unpaired);
   done();
 })().catch(e => { console.error(e); process.exit(1); });
