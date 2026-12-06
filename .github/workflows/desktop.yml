@@ -37,6 +37,7 @@ jobs:
           if-no-files-found: error
 
   windows:
+    needs: macos          # sequenziell: sonst erzeugen beide Jobs parallel eigene Draft-Releases
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
