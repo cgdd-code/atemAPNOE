@@ -100,18 +100,19 @@ npm run dist:mac         # universal macOS .dmg → out/ (electron-builder, --pu
 - Artifacts carry the version in their name: the workflow reads it from `package.json` (`atemAPNOE-{macos,windows}-<version>`), so the names stay correct at releases without manual upkeep.
 - Smoke-test the shell without UI interaction: `ATEMAPNOE_SMOKE=1 npx electron .` opens the window, waits for the page load and exits 0 (exit 1 on `did-fail-load`).
 - `electron/main.js` runs in the Electron main process, not in the browser renderer: never add it to `APP_SCRIPTS` in `tests/load-app.js`.
-- READMEs and user guides explain how to start the unsigned apps (Gatekeeper/SmartScreen) – keep those four documents in sync when the shell or signing behaviour changes.
+- READMEs and user guides explain how to start the unsigned apps (Gatekeeper/SmartScreen) and point users to the GitHub *Releases* for downloads.
 
 ## Before finishing a change
 
 1. `npm test` passes, with no missing translations.
-2. Optional: if you changed the UI, open `index.html?i18n-debug` with `demo-data/` (and `demo-data-parts/` for the archive) in a browser and check the console.
-3. User-visible changes are recorded in `CHANGELOG.md` under `[Unreleased]`. Update the help pages, READMEs and screenshots when behaviour or the UI changes.
-4. Releases:
+2. Optional: if you changed the UI, open `index.html?i18n-debug` with `demo-data/` (and `demo-data-parts/` for the archive) in a browser and check the console. For non-trivial renderer changes (charts, exports, dialogs), a short Playwright/Chromium run against `demo-data/` – import, click through, download – catches what the Node tests cannot see (they run without DOM).
+3. User-visible changes are recorded in `CHANGELOG.md` under `[Unreleased]`.
+4. **The four user documents always describe the current state of the project:** `README.md`, `README.de.md`, `help/en.html`, `help/de.html`. Features, exports, limitations, download and start instructions must match the code in the same change – never leave them describing the previous state. (Example: since the first published tag, users download the desktop apps from GitHub *Releases*, not from workflow artifacts.) Update screenshots when the UI changes.
+5. Releases:
    - bump `js/core/version.js`, `package.json`, the CHANGELOG, the help-page footers and the version lines in both READMEs
    - run `npm run check-version`
    - tag `vX.Y.Z`
-5. Privacy check before every commit:
+6. Privacy check before every commit:
    - `git diff --cached` contains no real data, no personal paths and nothing from the ignored folders.
    - The repository is private; do not change its visibility.
 
