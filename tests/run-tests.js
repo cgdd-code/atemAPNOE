@@ -106,5 +106,10 @@ const { check, done } = checker();
   const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
   check('Version package.json = js/core/version.js', pkg.version === A.version);
   check('CHANGELOG enthält die Version', fs.readFileSync(path.join(ROOT, 'CHANGELOG.md'), 'utf8').includes(`## [${A.version}]`));
+  // Desktop-Verpackung (electron-builder): Die Whitelist in package.json packt den Arbeitsbaum,
+  // nicht den Git-Stand – sie darf keine Ordner mit echten Daten einfangen.
+  const bFiles = (pkg.build && pkg.build.files || []).map(String);
+  const bad = bFiles.filter(f => /^(\*\*\/\*|\*|\.)$/.test(f) || /^(resmed|tests|tools|demo-data|demo-data-parts)(\/|$)/.test(f) || /^docs\/(?!screenshots\/\*\*\/\*$)/.test(f));
+  check('Desktop-Paket: nur die Whitelist, keine Rohdaten', bFiles.length > 0 && bad.length === 0, bad.join(', '));
   done();
 })().catch(e => { console.error(e); process.exit(1); });

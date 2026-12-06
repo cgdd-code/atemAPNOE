@@ -1,0 +1,42 @@
+# SPDX-License-Identifier: Unlicense
+# Desktop-Builds (electron-builder): macOS universal (.dmg) und Windows x64 (NSIS).
+# Kein Publish, kein Update-Server: Artefakte bleiben am Workflow-Lauf (privates Repo).
+name: Desktop
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+jobs:
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npx electron-builder --mac --universal --publish never
+      - uses: actions/upload-artifact@v4
+        with:
+          name: atemAPNOE-macos
+          path: out/*.dmg
+          if-no-files-found: error
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npx electron-builder --win --x64 --publish never
+      - uses: actions/upload-artifact@v4
+        with:
+          name: atemAPNOE-windows
+          path: out/*.exe
+          if-no-files-found: error

@@ -30,7 +30,9 @@
     if (!S.enabled) {
       host.append(
         U.el('p', {}, t('Das Archiv bewahrt Ihre Daten dauerhaft in diesem Browser auf – je Gerät getrennt. Jeder neue Export von der SD-Karte ergänzt es; auch Nächte, die das Gerät längst gelöscht hat, bleiben erhalten.')),
-        U.el('p', { class: 'notice info' }, t('Gesundheitsdaten: Das Archiv liegt unverschlüsselt im Profil dieses Browsers auf diesem Rechner. Wer Zugang zu Ihrem Benutzerkonto hat, kann es lesen. Im Chrome teilen sich alle lokal geöffneten Seiten diesen Speicher. Es wird nichts übertragen.')),
+        U.el('p', { class: 'notice info' }, /\bElectron\//.test(g.navigator.userAgent)
+          ? t('Gesundheitsdaten: Das Archiv liegt unverschlüsselt im Anwendungsprofil auf diesem Rechner. Wer Zugang zu Ihrem Benutzerkonto hat, kann es lesen. Es wird nichts übertragen.')
+          : t('Gesundheitsdaten: Das Archiv liegt unverschlüsselt im Profil dieses Browsers auf diesem Rechner. Wer Zugang zu Ihrem Benutzerkonto hat, kann es lesen. Im Chrome teilen sich alle lokal geöffneten Seiten diesen Speicher. Es wird nichts übertragen.')),
         U.el('button', { class: 'btn primary', type: 'button', id: 'btn-archive-enable', onclick: async () => { await A.enable(true); await AUI.refresh(); } }, t('Archiv aktivieren')));
       return;
     }

@@ -5,15 +5,53 @@
   "private": true,
   "license": "Unlicense",
   "homepage": "https://github.com/cgdd-code/atemAPNOE",
-  "repository": { "type": "git", "url": "https://github.com/cgdd-code/atemAPNOE.git" },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/cgdd-code/atemAPNOE.git"
+  },
+  "author": "cgdd-code",
+  "main": "electron/main.js",
   "scripts": {
     "test": "node tests/run-tests.js && node tests/archive-tests.js",
     "demo": "node tools/make-demo-data.js",
     "screenshots": "node tools/screenshots.js",
-    "check-version": "node tools/check-version.js"
+    "check-version": "node tools/check-version.js",
+    "desktop": "electron .",
+    "dist:mac": "electron-builder --mac --universal --publish never"
   },
   "devDependencies": {
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.0",
     "playwright": "^1.57.0"
   },
-  "engines": { "node": ">=18" }
+  "engines": {
+    "node": ">=18"
+  },
+  "build": {
+    "appId": "io.github.cgdd-code.atemapnoe",
+    "productName": "atemAPNOE",
+    "directories": {
+      "output": "out"
+    },
+    "asar": true,
+    "files": [
+      "index.html",
+      "css/**/*",
+      "js/**/*",
+      "vendor/**/*",
+      "help/**/*",
+      "electron/**/*",
+      "docs/screenshots/**/*",
+      "LICENSE",
+      "THIRD_PARTY_LICENSES.md",
+      "package.json"
+    ],
+    "mac": {
+      "category": "public.app-category.utilities",
+      "target": "dmg"
+    },
+    "win": {
+      "target": "nsis"
+    }
+  }
 }

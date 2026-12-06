@@ -23,7 +23,7 @@ User-facing documentation is in `README.md` / `README.de.md`, `help/{de,en}.html
    - CDNs, web fonts, analytics or `fetch`/XHR/WebSocket/beacon calls
    - remote URLs in `index.html`
 
-   The CSP (`connect-src 'none'`) and `tests/run-tests.js` enforce this.
+   The CSP (`connect-src 'none'`) and `tests/run-tests.js` enforce this: `npm test` scans all app code (`js/` + `index.html`) for `http(s)` URLs and fails on any that does not start with the repo URL – URLs in code comments count too.
 3. **No build step, no modules.** Plain classic scripts (IIFE), loaded in order by `index.html`, sharing the namespace `globalThis.RM`.
    - Do not introduce ES modules, bundlers, TypeScript or frameworks.
    - Third-party code goes vendored into `vendor/` and is listed in `THIRD_PARTY_LICENSES.md`.
@@ -31,6 +31,7 @@ User-facing documentation is in `README.md` / `README.de.md`, `help/{de,en}.html
    - Write German text in the code via `t('Deutscher Text', { param })`; the German text is the key.
    - Add the English translation to `js/i18n/en.js`.
    - `npm test` fails on missing keys. `index.html?i18n-debug` logs any that are still missing at runtime.
+   - The test collects keys by regex over single-quoted `t('…')`/`msg('…')`/`M('…')` calls, `data-i18n` attributes in `index.html`, `label:`/`caption:` arrays in `js/views/{archive,table}.js` and `block/note/new Error/confirm()` calls in `js/archive/`. Text shown any other way is not checked – extend the scanner in `tests/run-tests.js` when you introduce a new pattern.
 5. **Do not make medical claims.** The app is not a medical device, and the notices (vibecoding, tested only with a Stellar 150, disclaimer) must stay in place.
 
 ## Layout
@@ -47,6 +48,7 @@ js/archive/           hash (SHA-256, gzip), compare (fingerprint, fold, compare,
 js/views/             registry, daily, overview, table, sidebar, charts, archive (device list, preview dialog, import history)
 js/exporters/         OSCAR CSV, JSON/CSV/Markdown, PDF (jsPDF)
 js/app.js             wiring: import flow, archive flow, menus, state → UI
+electron/             Electron desktop shell (see "Desktop shell"): atemapnoe:// protocol, sandboxed window
 help/                 user guides de/en (screenshots from docs/screenshots/)
 demo-data/            synthetic card (generated); demo-data-parts/: synthetic partial exports for archive tests
 tools/                make-demo-data.js, screenshots.js (Playwright), check-version.js
@@ -60,9 +62,13 @@ Node.js 18 or newer is needed for the tooling only; the app itself needs none.
 ```sh
 npm test                 # demo-data tests + archive tests (Node only, no browser)
 npm run demo             # regenerate demo-data/, demo-data-parts/, tests/demo-expected.json
-npm run screenshots      # needs: npm install && npx playwright install chromium
+npm run screenshots      # needs: npm install && npx playwright install chromium; writes docs/screenshots/{de,en}/*.png
 npm run check-version    # package.json, js/core/version.js and CHANGELOG.md must agree
+npm run desktop          # Electron app from source (needs npm install)
+npm run dist:mac         # universal macOS .dmg → out/ (electron-builder, --publish never)
 ```
+
+`npm test` loads the app scripts into a DOM-less Node `vm` (`tests/load-app.js`) – only the files listed in `APP_SCRIPTS` are covered, not `js/views/**` or `js/app.js`. It also fails when `package.json`, `js/core/version.js` and the current version heading in `CHANGELOG.md` disagree.
 
 `tests/local/*.js` run against real data where it exists locally (ignored by git). Run them if you touch the parser or the archive, but never commit them or their output.
 
@@ -72,9 +78,9 @@ npm run check-version    # package.json, js/core/version.js and CHANGELOG.md mus
 - **DOM:** build elements with `RM.util.el(tag, attrs, ...children)`, which uses no `innerHTML` for data. Never put file contents into HTML unescaped.
 - **New views:** register them via `js/views/registry.js` and add the script tag to `index.html`. New scripts that tests need must also go into `APP_SCRIPTS` in `tests/load-app.js`.
 - **Parser changes:**
-  - Keep parsing tolerant: report problems as warnings in the model, don't throw.
+  - Keep parsing tolerant: report problems as warnings in the model, don't throw. Store them as `RM.i18n.msg('Deutscher Text', params)` so they are translated when displayed.
   - Bump `PARSER_VERSION` in `js/parser/resmed.js` when the output changes.
-  - Add or extend tests with synthetic data. If new fields are needed, extend `tools/make-demo-data.js`.
+  - Add or extend tests with synthetic data. If new fields are needed, extend `tools/make-demo-data.js` and re-run `npm run demo` – it rewrites the expected values in `tests/demo-expected.json`, so review that diff.
 - **Archive changes:**
   - Comparison and merge rules live in `js/archive/compare.js`. Keep that file free of DOM and storage code so it stays testable in Node.
   - Both stores must keep the same interface.
@@ -82,13 +88,22 @@ npm run check-version    # package.json, js/core/version.js and CHANGELOG.md mus
 - **Accessibility:** controls must be keyboard-reachable and carry labels/ARIA. Charts need a table equivalent.
 - **Exports:** every export names the program, version and repository (`RM.APP`).
 
+## Desktop shell (Electron)
+
+`electron/` is a thin shell; the browser app stays the source of truth and keeps working from `file://`.
+
+- Renderer rules apply there too: no Node in the page (`sandbox`, `contextIsolation`, `nodeIntegration: false`), and the app is served via the custom `atemapnoe://` protocol, never `file://` (which has higher privileges in Electron).
+- `electron/main.js` must stay free of network calls: `net.fetch` there only serves local `file://` URLs for the protocol handler. No updater, no crash reporting.
+- Packaging uses the `build.files` whitelist in `package.json`. Never widen it to `resmed/`, `tests/`, `tools/`, `demo-data*/`, `docs/` (except `docs/screenshots/`) or a bare `**/*` – the packer reads the working tree, not git, so real data would end up in the app. `npm test` fails on such patterns.
+- Windows is built on GitHub Actions (`.github/workflows/desktop.yml`, manual run or `v*` tag): artifacts only, `--publish never`, nothing leaves the private repo. The workflow needs a committed `package-lock.json` for `npm ci`.
+
 ## Before finishing a change
 
 1. `npm test` passes, with no missing translations.
 2. Optional: if you changed the UI, open `index.html?i18n-debug` with `demo-data/` (and `demo-data-parts/` for the archive) in a browser and check the console.
 3. User-visible changes are recorded in `CHANGELOG.md` under `[Unreleased]`. Update the help pages, READMEs and screenshots when behaviour or the UI changes.
 4. Releases:
-   - bump `js/core/version.js`, `package.json`, the CHANGELOG, the help-page footers and the README version line
+   - bump `js/core/version.js`, `package.json`, the CHANGELOG, the help-page footers and the version lines in both READMEs
    - run `npm run check-version`
    - tag `vX.Y.Z`
 5. Privacy check before every commit:
