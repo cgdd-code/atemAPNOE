@@ -114,7 +114,7 @@ npm run dist:mac         # universal macOS .dmg → out/ (electron-builder, --pu
    - tag `vX.Y.Z`
 6. Privacy check before every commit:
    - `git diff --cached` contains no real data, no personal paths and nothing from the ignored folders.
-   - The repository is private; do not change its visibility.
+   - The repository is **public** – every push is world-readable immediately; the privacy rules above are the hard limit, and `resmed/`, `docs/audit/`, `docs/0*.md` and `tests/local/` stay ignored forever.
 
 ## Commits
 
