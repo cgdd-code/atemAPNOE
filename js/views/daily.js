@@ -364,4 +364,6 @@
   }
 
   RM.views.register(view);
+  /* Für den Detail-Tagesbericht (js/exporters/pdf-hourly.js): Tagesdaten und Chart-Definitionen teilen. */
+  RM.views.dayChartHelpers = { buildDayData, makeDef };
 })(typeof globalThis !== 'undefined' ? globalThis : window);

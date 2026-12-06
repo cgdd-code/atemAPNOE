@@ -55,6 +55,7 @@
           <div class="menu-sep" role="separator"></div>
           <div class="menu-heading" data-i18n>Arzt-/Therapiebericht</div>
           <button role="menuitem" type="button" data-export="pdf"><span data-i18n>PDF-Bericht herunterladen</span><small data-i18n>KPI-Tabellen + sichtbare Diagramme</small></button>
+          <button role="menuitem" type="button" data-export="pdf-hourly"><span data-i18n>Detail-Tagesbericht (PDF)</span><small data-i18n>Alle Kanäle, je Stunde eine Seite</small></button>
           <button role="menuitem" type="button" data-export="print"><span data-i18n>Drucken / PDF über Browser</span></button>
         </div>
       </div>
@@ -202,6 +203,7 @@
   <!-- Analyse -->
   <script src="js/analytics/stats.js"></script>
   <script src="js/analytics/downsample.js"></script>
+  <script src="js/analytics/hours.js"></script>
   <!-- Geräte-Archiv -->
   <script src="js/archive/hash.js"></script>
   <script src="js/archive/compare.js"></script>
@@ -221,6 +223,8 @@
   <script src="js/exporters/oscar-csv.js"></script>
   <script src="js/exporters/stats-export.js"></script>
   <script src="js/exporters/pdf.js"></script>
+
+  <script src="js/exporters/pdf-hourly.js"></script>
   <!-- App -->
   <script src="js/app.js"></script>
 </body>

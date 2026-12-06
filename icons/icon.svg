@@ -1,0 +1,35 @@
+<!-- SPDX-License-Identifier: Unlicense -->
+<!-- atemAPNOE-Icon: Atemfluss- und Maskendruck-Welle in den App-Farben auf Navy. -->
+<!-- Quelle für icons/icon.png; Rendern mit tools/make-icon.js (Playwright/Chromium). -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#12283f"/>
+      <stop offset="1" stop-color="#0a1a2b"/>
+    </linearGradient>
+    <linearGradient id="wave" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#2f8dee"/>
+      <stop offset="1" stop-color="#257de0"/>
+    </linearGradient>
+  </defs>
+  <rect x="20" y="20" width="984" height="984" rx="228" fill="url(#bg)"/>
+  <rect x="20" y="20" width="984" height="984" rx="228" fill="none" stroke="#1d3c5e" stroke-width="4"/>
+  <!-- Atemfluss: drei Atemzüge (Inspirationsteil über, Exspirationsteil unter der Baseline) -->
+  <path d="M 96 512
+           C 146 512 160 236 212 236
+           C 264 236 278 512 330 512
+           C 362 556 366 600 416 600
+           C 458 600 462 540 508 512
+           C 558 512 572 236 624 236
+           C 676 236 690 512 742 512
+           C 774 556 778 600 828 600
+           C 870 600 874 540 920 512"
+        fill="none" stroke="url(#wave)" stroke-width="42" stroke-linecap="round"/>
+  <!-- Maskendruck: sanftes Plateau mit zwei Stufen -->
+  <path d="M 96 756
+           C 260 748 330 706 470 706
+           C 590 706 640 668 920 652"
+        fill="none" stroke="#00b894" stroke-width="24" stroke-linecap="round" opacity="0.92"/>
+  <!-- dezenter Glanz oben links -->
+  <path d="M 120 120 C 320 60 620 60 860 130" stroke="#ffffff" stroke-opacity="0.06" stroke-width="60" stroke-linecap="round" fill="none"/>
+</svg>

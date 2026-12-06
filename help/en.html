@@ -13,7 +13,7 @@
 <!-- SPDX-License-Identifier: Unlicense -->
 <header class="help-head">
   <span class="brand">atem<b>APNOE</b></span>
-  <span class="hint">User guide · version 0.2.0</span>
+  <span class="hint">User guide · version 0.3.0</span>
   <span class="spacer"></span>
   <nav aria-label="Language"><a class="btn small" href="de.html" hreflang="de" lang="de">Deutsche Version</a></nav>
 </header>
@@ -205,10 +205,12 @@
     <tr><td>Statistics as CSV</td><td>one row per day for spreadsheets; the first line is a comment naming program and version.</td></tr>
     <tr><td>Report as Markdown</td><td>readable text report, e.g. for notes.</td></tr>
     <tr><td>PDF report</td><td>key-figure tables and the charts currently visible; footer with program, version and repository link.</td></tr>
+    <tr><td>Detailed day report (PDF)</td><td>the selected night hour by hour: one A4 page per hour with all channels stacked, no tables.</td></tr>
     <tr><td>Print</td><td>the browser's print view (also “Save as PDF”).</td></tr>
   </tbody>
 </table>
 <p>Exports are created in the current interface language (except the OSCAR column headers). Every export names the <strong>program, its version and a link to the repository</strong>, so you can later tell what produced it.</p>
+<p><strong>Detailed day report:</strong> exports the <em>selected night</em> hour by hour – one A4 page per hour with all channels stacked (events, flow, mask pressure, leak, tidal volume, minute/alveolar ventilation, respiratory rate, Ti/Te, snoring; SpO₂/pulse when present). The x-axis covers exactly that hour; the y-scales apply to the whole night so that calm and restless hours stay comparable. Tables are deliberately left out – they belong to the normal PDF report. The report needs detailed data (<code>DATALOG</code>); while it is being created, the progress per hour is shown.</p>
 <figure><img src="../docs/screenshots/en/11-export-dialog.png" alt="Export dialog with period and privacy options" loading="lazy"><figcaption>Export dialog: period and privacy options.</figcaption></figure>
 <p>In the dialog you choose the <strong>period</strong> (the long-term statistics period, all days or only the selected night) and the <strong>privacy options</strong>. Serial number, diagnosis and body height are <strong>excluded by default</strong> and must be ticked deliberately.</p>
 <figure><img src="../docs/screenshots/en/12-pdf-report.png" alt="First page of the PDF report" loading="lazy"><figcaption>PDF report, page 1.</figcaption></figure>
@@ -295,7 +297,7 @@
 <h2 id="license">16. License</h2>
 <p>atemAPNOE is released into the public domain (<strong>The Unlicense</strong>): you may use, copy, modify and distribute it without restriction. The bundled libraries uPlot and jsPDF are under the MIT license (see <code>THIRD_PARTY_LICENSES.md</code>).</p>
 
-<p class="help-foot">atemAPNOE 0.2.0 · <a href="https://github.com/cgdd-code/atemAPNOE" target="_blank" rel="noopener">github.com/cgdd-code/atemAPNOE</a> · The Unlicense</p>
+<p class="help-foot">atemAPNOE 0.3.0 · <a href="https://github.com/cgdd-code/atemAPNOE" target="_blank" rel="noopener">github.com/cgdd-code/atemAPNOE</a> · The Unlicense</p>
 </main>
 </div>
 </body>

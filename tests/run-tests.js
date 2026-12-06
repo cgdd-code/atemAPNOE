@@ -43,6 +43,19 @@ const { check, done } = checker();
   const n0 = M.sessions[0].durationS * 25;
   check('Wellenformen Flow/Pressure 25 Hz, auf Sessionende gekürzt', w.Flow.rate === 25 && w.Pressure && w.Flow.data.length >= n0 && w.Flow.data.length <= n0 + 1, w.Flow.data.length);
 
+  console.log('== Stundenfenster (Detail-Tagesbericht)');
+  const HW = RM.analytics.hours.hourWindows;
+  const HM = h => h * 3600000;
+  const w1 = HW([{ start: HM(22) + 10 * 60000, end: HM(23) + 5 * 60000 }]);
+  check('Session über Stundengrenze → zwei Fenster', w1.length === 2 && w1[0].a === 22 * 3600 && w1[0].b === 23 * 3600 && w1[1].a === 23 * 3600 && w1[1].b === 24 * 3600, JSON.stringify(w1));
+  check('Session endet exakt zur vollen Stunde → keine Leerstunde', HW([{ start: HM(22), end: HM(23) }]).length === 1);
+  const w2 = HW([{ start: HM(22) + 5 * 60000, end: HM(22) + 20 * 60000 }, { start: HM(22) + 40 * 60000, end: HM(23) + 2 * 60000 }]);
+  check('zwei Sessions in derselben Stunde → gemeinsames Fenster', w2.length === 2, JSON.stringify(w2));
+  const detDay = [...M.days.values()].find(d => d.sessions.length && d.stats.detail);
+  const wins = HW(detDay.sessions);
+  check('Stundenfenster am Detailtag: sortiert, volle Stunden', wins.length > 0 && wins.every((w, i) => w.b - w.a === 3600 && w.a % 3600 === 0 && (!i || w.a > wins[i - 1].a)));
+  check('jede Session des Detailtags schneidet mindestens ein Fenster', detDay.sessions.every(s => wins.some(w => w.a < s.end / 1000 && s.start / 1000 < w.b)));
+
   console.log('== Exporte');
   const days = [...M.days.values()];
   const A = RM.APP;
@@ -62,7 +75,7 @@ const { check, done } = checker();
   const md = RM.exporters.stats.toMarkdown(M, days);
   check('Markdown: Herkunft, ohne SN', sig(md) && !md.includes(EXP.serial));
   check('Markdown: Haftungs-/Gesundheitshinweis', /kein Medizinprodukt/i.test(md));
-  for (const f of ['oscar-csv.js', 'stats-export.js', 'pdf.js']) {
+  for (const f of ['oscar-csv.js', 'stats-export.js', 'pdf.js', 'pdf-hourly.js']) {
     const src = fs.readFileSync(path.join(ROOT, 'js/exporters', f), 'utf8');
     check(`${f} nutzt RM.APP (Name/Version/Repo)`, /RM\.APP|A\.repo|signature\(\)/.test(src));
   }

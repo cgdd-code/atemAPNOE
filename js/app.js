@@ -240,6 +240,7 @@
     csv: { title: 'Statistik als CSV', desc: 'Tageswerte für Tabellenkalkulationen (Komma-getrennt, Dezimalpunkt).', privacy: false },
     md: { title: 'Markdown-Bericht', desc: 'Strukturierter Textbericht mit Zusammenfassung, Tageswerten und Einstellungen.', privacy: true },
     pdf: { title: 'PDF-Bericht', desc: 'Kennzahlen, die Diagramme der aktuellen Ansicht, Tageswerte und Einstellungen als A4-PDF.', privacy: true },
+    'pdf-hourly': { title: 'Detail-Tagesbericht (PDF)', desc: 'PDF der gewählten Nacht: je Stunde eine A4-Seite mit allen Kanälen, ohne Tabellen.', privacy: true },
   };
 
   function exportDays(range) {
@@ -259,6 +260,7 @@
     $('export-desc').textContent = t(info.desc);
     $('fs-privacy').hidden = !info.privacy;
     $('lbl-breaths').hidden = !info.breaths;
+    $('fs-range').hidden = kind === 'pdf-hourly';   // Detail-Tagesbericht gilt immer für die gewählte Nacht
     const ov = RM.views.overviewDays ? RM.views.overviewDays() : [];
     $('range-overview-label').textContent = ov.length ? `(${U.fmtDayKey(ov[0].key)} – ${U.fmtDayKey(ov[ov.length - 1].key)})` : '';
     const form = $('export-form');
@@ -290,6 +292,19 @@
         const images = await withLightTheme(async () => (activeView?.getChartImages ? activeView.getChartImages() : []));
         const doc = await RM.exporters.pdf.generate({ model: M, days, selectedDay: st.selectedDay, images, viewTitle: t(activeView?.title || ''), ...opts });
         U.download(`${base}_${t('bericht')}_${stamp}.pdf`, doc.output('blob'), 'application/pdf');
+      } else if (kind === 'pdf-hourly') {
+        if (!g.jspdf) throw new Error(t('jsPDF wurde nicht geladen (vendor/jspdf.umd.min.js fehlt).'));
+        const day = M.days.get(st.selectedDay);
+        if (!day || !day.sessions.length || !day.stats.detail) { alert(t('Diese Nacht enthält keine Detaildaten (DATALOG); der Detail-Tagesbericht ist nicht möglich.')); return; }
+        const status = U.el('p', { class: 'hint', role: 'status', 'aria-live': 'polite', style: 'position:fixed;right:14px;bottom:10px;margin:0;background:var(--surface);border:1px solid var(--border);padding:6px 12px;border-radius:8px;z-index:99' }, t('Detail-Tagesbericht wird erstellt …'));
+        document.body.append(status);
+        try {
+          const doc = await withLightTheme(() => RM.exporters.pdfHourly.generate({
+            model: M, day, includeSerial: opts.includeSerial,
+            onProgress: (i, n) => { status.textContent = t('Stunde {i} von {n} wird erstellt …', { i, n }); },
+          }));
+          U.download(`${base}_${t('detailbericht')}_${day.key}.pdf`, doc.output('blob'), 'application/pdf');
+        } finally { status.remove(); }
       }
     } catch (e) {
       console.error(e);

@@ -11,7 +11,7 @@ const ROOT = path.resolve(__dirname, '..');
 const APP_SCRIPTS = [
   'js/core/version.js', 'js/core/i18n.js', 'js/i18n/en.js', 'js/core/util.js', 'js/core/bus.js',
   'js/parser/edf.js', 'js/parser/edfplus.js', 'js/parser/tgt.js', 'js/parser/errorlog.js', 'js/parser/resmed.js',
-  'js/analytics/stats.js', 'js/analytics/downsample.js',
+  'js/analytics/stats.js', 'js/analytics/downsample.js', 'js/analytics/hours.js',
   'js/exporters/oscar-csv.js', 'js/exporters/stats-export.js',
   'js/archive/hash.js', 'js/archive/compare.js', 'js/archive/store-mem.js', 'js/archive/store-idb.js', 'js/archive/archive.js', 'js/archive/backup.js',
 ];

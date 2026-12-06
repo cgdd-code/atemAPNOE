@@ -4,7 +4,7 @@
 
 Offline-Browser-App zur Auswertung und Visualisierung der SD-Karten-Daten von ResMed-Beatmungsgeräten – Tageskurven, Langzeit-Statistik, Datentabellen und Exporte (OSCAR-CSV, JSON, CSV, Markdown, PDF). Eine HTML-Datei, per Doppelklick geöffnet: kein Server, keine Installation, kein Konto, kein Netzwerk.
 
-Version **0.2.0** · [Changelog](CHANGELOG.md) · [Benutzeranleitung (DE)](help/de.html) · [User guide (EN)](help/en.html) · Lizenz: [The Unlicense](LICENSE)
+Version **0.3.0** · [Changelog](CHANGELOG.md) · [Benutzeranleitung (DE)](help/de.html) · [User guide (EN)](help/en.html) · Lizenz: [The Unlicense](LICENSE)
 
 > [!WARNING]
 > **Vibecoding-Software – bitte lesen.**
@@ -105,6 +105,7 @@ Sortierbare Tabellen für Tage, Sessions, Ereignisse, Atemzüge, Einstellungen (
 | Statistik-CSV | eine Zeile je Tag; die erste Zeile nennt das Programm |
 | Markdown-Bericht | lesbarer Bericht, Kopf- und Fußzeile nennen das Programm |
 | PDF-Bericht | Kennzahlen-Tabellen und die sichtbaren Kurven; jede Fußzeile verlinkt das Repository |
+| Detail-Tagesbericht (PDF) | je Stunde eine A4-Seite mit allen Kanälen der gewählten Nacht, ohne Tabellen |
 | Drucken | Druckansicht des Browsers mit Fußzeile zum Programm |
 
 **Jeder Export nennt Programmname, Version und einen Link zu diesem Repository.** Im Export-Dialog wählen Sie Zeitraum und Datenschutzoptionen; Seriennummer, Diagnose und Körpergröße bleiben draußen, solange Sie sie nicht anhaken.

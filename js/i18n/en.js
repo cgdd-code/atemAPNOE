@@ -620,6 +620,18 @@
     'Stand aus diesem Import': 'Version from this import',
     'Archivstand anzeigen': 'Show archive version',
     'Stand aus diesem Import anzeigen': 'Show version from this import',
+    /* ------------------------------------------------------------ Detail-Tagesbericht (pdf-hourly) */
+    'Detail-Tagesbericht': 'Detailed day report',
+    'Detail-Tagesbericht (PDF)': 'Detailed day report (PDF)',
+    'Alle Kanäle, je Stunde eine Seite': 'All channels, one page per hour',
+    'PDF der gewählten Nacht: je Stunde eine A4-Seite mit allen Kanälen, ohne Tabellen.': 'PDF of the selected night: one A4 page per hour with all channels, no tables.',
+    'Nacht': 'Night',
+    'Stunde': 'Hour',
+    'detailbericht': 'hourly-report',
+    'Detail-Tagesbericht wird erstellt …': 'Detailed day report is being created …',
+    'Stunde {i} von {n} wird erstellt …': 'Rendering hour {i} of {n} …',
+    'Diese Nacht enthält keine Detaildaten (DATALOG); der Detail-Tagesbericht ist nicht möglich.': 'This night has no detailed data (DATALOG); the detailed day report is not possible.',
+    'Nicht validierte Software (Vibecoding), kein Medizinprodukt. Enthält Gesundheitsdaten – nur an berechtigte Personen weitergeben.': 'Unvalidated software (vibecoding), not a medical device. Contains health data – share only with authorised persons.',
     /* ------------------------------------------------------------ Fachbegriffe/Eigennamen (unverändert) */
     'SpO₂': 'SpO₂', 'IPAP': 'IPAP', 'EPAP': 'EPAP', 'Vt': 'Vt', 'AI': 'AI', 'HI': 'HI', 'PS': 'PS', 'CRC': 'CRC',
     'IPAP 95%': 'IPAP 95%', 'EPAP 95%': 'EPAP 95%', 'MV Median': 'MV median', 'Vt Median': 'Vt median',

@@ -3,13 +3,18 @@
 All notable changes to atemAPNOE are documented here.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) · Versioning: [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.3.0] – 2026-12-06
 
 ### Added
-- **Optional desktop app (Electron shell)**: the unchanged app packaged for Windows and macOS – `npm run desktop` to try it from source, `npm run dist:mac` for a universal `.dmg`. The shell serves the app via a custom `atemapnoe://` protocol (no `file://`), sandboxed renderer, no Node in the page, no updater, no network. Windows installers are built by a GitHub Actions workflow (manual run or `v*` tags), artifacts only, nothing published. READMEs and both user guides explain why the apps are unsigned and how to start them despite the system warning.
+- **Detailed day report (PDF)**: new export for the selected night – one A4 page per hour of use, each page showing all channels stacked (events, flow, mask pressure with IPAP/EPAP, leak, tidal volume, minute/alveolar ventilation, respiratory rate, Ti/Te, snoring; SpO₂/pulse when present), with a shared hourly x-axis, night-wide y-scales and no tables. Channels without data keep their row; rendering progress is shown and the surface stays responsive.
+- **App icon** for the macOS and Windows builds (`icons/icon.png`, rendered from `icons/icon.svg` via `npm run`-less `tools/make-icon.js`, Playwright) – flow and pressure waves in the app's colours on navy, rounded corners.
+- **Optional desktop app (Electron shell)**: the unchanged app packaged for Windows and macOS – `npm run desktop` to try it from source, `npm run dist:mac` for a universal `.dmg`. The shell serves the app via a custom `atemapnoe://` protocol (no `file://`), sandboxed renderer, no Node in the page, no updater, no network. Windows installers are built by a GitHub Actions workflow (manual run or `v*` tags). READMEs and both user guides explain why the apps are unsigned and how to start them despite the system warning.
 - Desktop archive notice: inside the packaged app, the archive hint no longer claims storage is shared with Chrome.
 - `AGENTS.md` with guidelines for AI coding agents (privacy rules, layout, conventions, checklist).
 - `docs/RESMED_STELLAR150_FORMAT_REFERENCE.md`: standalone, anonymised reference of the Stellar 150 SD card format (consolidated from the initial analysis and the audit, including errata and open questions).
+
+### Changed
+- Desktop artifacts are named after the app version (`atemAPNOE-macos-<version>` / `atemAPNOE-windows-<version>`, read from `package.json`), and pushing a `v*` tag now publishes both builds to GitHub Releases; manual workflow runs still upload artifacts only.
 
 ## [0.2.0] – 2026-12-05
 

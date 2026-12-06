@@ -42,16 +42,16 @@ css/main.css          all styles (light/dark via CSS variables)
 js/core/              version.js (name, version, repo), i18n, util (U.el, formatting, download), bus/state, theme
 js/i18n/en.js         English dictionary
 js/parser/            edf, edfplus, tgt (CRC32), errorlog, resmed.js (card model, multi-export merge, PARSER_VERSION)
-js/analytics/         statistics, downsampling
+js/analytics/         statistics, downsampling, hour windows (pure logic for the hourly PDF)
 js/archive/           hash (SHA-256, gzip), compare (fingerprint, fold, compare, resolve – pure logic),
                       store-idb / store-mem (same interface), archive (analyze/commit/open), backup (.atemapnoe ZIP)
 js/views/             registry, daily, overview, table, sidebar, charts, archive (device list, preview dialog, import history)
-js/exporters/         OSCAR CSV, JSON/CSV/Markdown, PDF (jsPDF)
+js/exporters/         OSCAR CSV, JSON/CSV/Markdown, PDF (jsPDF), PDF hourly report (one page per hour)
 js/app.js             wiring: import flow, archive flow, menus, state → UI
 electron/             Electron desktop shell (see "Desktop shell"): atemapnoe:// protocol, sandboxed window
 help/                 user guides de/en (screenshots from docs/screenshots/)
 demo-data/            synthetic card (generated); demo-data-parts/: synthetic partial exports for archive tests
-tools/                make-demo-data.js, screenshots.js (Playwright), check-version.js
+tools/                make-demo-data.js, screenshots.js, make-icon.js (Playwright), check-version.js
 tests/                run-tests.js, archive-tests.js, load-app.js (loads app scripts into a Node vm)
 ```
 
@@ -95,6 +95,7 @@ npm run dist:mac         # universal macOS .dmg → out/ (electron-builder, --pu
 - Renderer rules apply there too: no Node in the page (`sandbox`, `contextIsolation`, `nodeIntegration: false`), and the app is served via the custom `atemapnoe://` protocol, never `file://` (which has higher privileges in Electron).
 - `electron/main.js` must stay free of network calls: `net.fetch` there only serves local `file://` URLs for the protocol handler. No updater, no crash reporting.
 - Packaging uses the `build.files` whitelist in `package.json`. Never widen it to `resmed/`, `tests/`, `tools/`, `demo-data*/`, `docs/` (except `docs/screenshots/`) or a bare `**/*` – the packer reads the working tree, not git, so real data would end up in the app. `npm test` fails on such patterns.
+- The app icon comes from `icons/icon.svg`, rendered by `tools/make-icon.js` into `icons/icon.png` and wired via `build.mac.icon` / `build.win.icon`; edit the SVG, never the PNG.
 - Windows is built on GitHub Actions (`.github/workflows/desktop.yml`, manual run or `v*` tag): artifacts only, `--publish never`, nothing leaves the private repo. The workflow needs a committed `package-lock.json` for `npm ci`.
 - Artifacts carry the version in their name: the workflow reads it from `package.json` (`atemAPNOE-{macos,windows}-<version>`), so the names stay correct at releases without manual upkeep.
 - Smoke-test the shell without UI interaction: `ATEMAPNOE_SMOKE=1 npx electron .` opens the window, waits for the page load and exits 0 (exit 1 on `did-fail-load`).

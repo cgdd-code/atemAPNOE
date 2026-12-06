@@ -1,6 +1,6 @@
 {
   "name": "atemapnoe",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Offline browser app to analyse and visualise ResMed SD card exports (EDF/EDF+). No server, no network, no build step.",
   "private": true,
   "license": "Unlicense",
@@ -31,7 +31,8 @@
     "appId": "io.github.cgdd-code.atemapnoe",
     "productName": "atemAPNOE",
     "directories": {
-      "output": "out"
+      "output": "out",
+      "buildResources": "icons"
     },
     "asar": true,
     "files": [
@@ -48,10 +49,12 @@
     ],
     "mac": {
       "category": "public.app-category.utilities",
-      "target": "dmg"
+      "target": "dmg",
+      "icon": "icons/icon.png"
     },
     "win": {
-      "target": "nsis"
+      "target": "nsis",
+      "icon": "icons/icon.png"
     }
   }
 }

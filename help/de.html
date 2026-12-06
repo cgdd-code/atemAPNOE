@@ -13,7 +13,7 @@
 <!-- SPDX-License-Identifier: Unlicense -->
 <header class="help-head">
   <span class="brand">atem<b>APNOE</b></span>
-  <span class="hint">Benutzeranleitung · Version 0.2.0</span>
+  <span class="hint">Benutzeranleitung · Version 0.3.0</span>
   <span class="spacer"></span>
   <nav aria-label="Sprache"><a class="btn small" href="en.html" hreflang="en" lang="en">English version</a></nav>
 </header>
@@ -205,10 +205,12 @@
     <tr><td>Statistik als CSV</td><td>eine Zeile je Tag für Tabellenkalkulationen; erste Zeile ist ein Kommentar mit Programm und Version.</td></tr>
     <tr><td>Bericht als Markdown</td><td>lesbarer Textbericht, z. B. für Notizen.</td></tr>
     <tr><td>PDF-Bericht</td><td>Kennzahlen-Tabellen und die gerade sichtbaren Diagramme; Fußzeile mit Programm, Version und Repository-Link.</td></tr>
+    <tr><td>Detail-Tagesbericht (PDF)</td><td>die gewählte Nacht stundenweise: je Stunde eine A4-Seite mit allen Kanälen untereinander, ohne Tabellen.</td></tr>
     <tr><td>Drucken</td><td>Druckansicht des Browsers (dort auch „Als PDF sichern“).</td></tr>
   </tbody>
 </table>
 <p>Exporte werden in der aktuell eingestellten Sprache erzeugt (außer den OSCAR-Spaltenköpfen). Jeder Export nennt <strong>Programmname, Version und den Link zum Repository</strong>, damit später nachvollziehbar ist, womit er erstellt wurde.</p>
+<p><strong>Detail-Tagesbericht:</strong> exportiert die <em>gewählte Nacht</em> stundenweise – je Stunde eine A4-Seite mit allen Kanälen untereinander (Ereignisse, Atemfluss, Maskendruck, Leckage, Atemzugvolumen, Minuten-/alveoläre Ventilation, Atemfrequenz, Ti/Te, Schnarchen; SpO₂/Puls, wenn vorhanden). Die X-Achse zeigt genau diese Stunde, die Y-Skalen gelten für die ganze Nacht, damit ruhige und unruhige Stunden vergleichbar bleiben. Tabellen fehlen bewusst – sie stehen im normalen PDF-Bericht. Der Bericht braucht Detaildaten (<code>DATALOG</code>); das Erstellen zeigt den Fortschritt je Stunde an.</p>
 <figure><img src="../docs/screenshots/de/11-export-dialog.png" alt="Export-Dialog mit Zeitraum und Datenschutzoptionen" loading="lazy"><figcaption>Export-Dialog: Zeitraum und Datenschutzoptionen.</figcaption></figure>
 <p>Im Dialog wählen Sie den <strong>Zeitraum</strong> (Zeitraum der Langzeit-Statistik, alle Tage oder nur die gewählte Nacht) und die <strong>Datenschutzoptionen</strong>. Seriennummer sowie Diagnose und Körpergröße sind <strong>standardmäßig ausgeschlossen</strong> und müssen bewusst angehakt werden.</p>
 <figure><img src="../docs/screenshots/de/12-pdf-report.png" alt="Erste Seite des PDF-Berichts" loading="lazy"><figcaption>PDF-Bericht, Seite 1.</figcaption></figure>
@@ -295,7 +297,7 @@
 <h2 id="lizenz">16. Lizenz</h2>
 <p>atemAPNOE ist gemeinfrei (<strong>The Unlicense</strong>): Sie dürfen es ohne Einschränkung nutzen, kopieren, verändern und weitergeben. Die mitgelieferten Bibliotheken uPlot und jsPDF stehen unter der MIT-Lizenz (siehe <code>THIRD_PARTY_LICENSES.md</code>).</p>
 
-<p class="help-foot">atemAPNOE 0.2.0 · <a href="https://github.com/cgdd-code/atemAPNOE" target="_blank" rel="noopener">github.com/cgdd-code/atemAPNOE</a> · The Unlicense</p>
+<p class="help-foot">atemAPNOE 0.3.0 · <a href="https://github.com/cgdd-code/atemAPNOE" target="_blank" rel="noopener">github.com/cgdd-code/atemAPNOE</a> · The Unlicense</p>
 </main>
 </div>
 </body>

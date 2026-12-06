@@ -4,7 +4,7 @@
 
 Offline browser app to analyse and visualise the SD card data of ResMed ventilators – daily charts, long-term statistics, data tables and exports (OSCAR CSV, JSON, CSV, Markdown, PDF). One HTML file, opened by double-click: no server, no installation, no account, no network.
 
-Version **0.2.0** · [Changelog](CHANGELOG.md) · [User guide (EN)](help/en.html) · [Benutzeranleitung (DE)](help/de.html) · License: [The Unlicense](LICENSE)
+Version **0.3.0** · [Changelog](CHANGELOG.md) · [User guide (EN)](help/en.html) · [Benutzeranleitung (DE)](help/de.html) · License: [The Unlicense](LICENSE)
 
 > [!WARNING]
 > **Vibecoded software – please read.**
@@ -105,6 +105,7 @@ Sortable tables for days, sessions, events, breaths, settings (all programs side
 | Statistics CSV | one row per day; first line names the generator |
 | Markdown report | readable report with header and footer naming the generator |
 | PDF report | KPI tables and the visible charts; every page footer links to the repository |
+| Detailed day report (PDF) | one A4 page per hour of the selected night, all channels, no tables |
 | Print | browser print view with a footer naming the generator |
 
 **Every export names the program, its version and a link to this repository.** The export dialog chooses the period and the privacy options; serial number, diagnosis and body height are excluded unless you tick them.
