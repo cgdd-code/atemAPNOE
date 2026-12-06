@@ -34,6 +34,7 @@
     <li><a href="#export">Exporte</a></li>
     <li><a href="#datenschutz">Datenschutz und Gesundheitsdaten</a></li>
     <li><a href="#barrierefreiheit">Tastatur und Barrierefreiheit</a></li>
+    <li><a href="#desktop">Desktop-App für Windows und macOS</a></li>
     <li><a href="#faq">Fehlerbehebung / FAQ</a></li>
     <li><a href="#haftung">Haftungsausschluss</a></li>
     <li><a href="#lizenz">Lizenz</a></li>
@@ -234,12 +235,43 @@
   <li>Das Betriebssystem-Farbschema (hell/dunkel) wird übernommen, bis Sie es selbst umschalten.</li>
 </ul>
 
-<h2 id="faq">13. Fehlerbehebung / FAQ</h2>
+<h2 id="desktop">13. Desktop-App für Windows und macOS</h2>
+<p>Dieselbe Anwendung gibt es zusätzlich als eigenständiges Programm – ohne Browser, vollständig offline, mit identischen Funktionen und Bedienung. Das Programm wird aus denselben Quelldateien erzeugt; es gibt keinen Server und keine Netzwerkverbindung.</p>
+<ul>
+  <li><strong>Beziehen:</strong> im Repository auf GitHub, Reiter <em>Actions</em> → Workflow <em>Desktop</em> → letzter Lauf: dort das Artefakt herunterladen, dessen Name mit <code>atemAPNOE-macos</code> beginnt (Disk-Image für Intel- und Apple-Silicon-Macs, z. B. <code>atemAPNOE-macos-0.2.0</code>) oder mit <code>atemAPNOE-windows</code> (Installationsprogramm). Die Zahl am Ende ist die Programmversion.</li>
+  <li><strong>Archiv:</strong> in der Desktop-App liegt das Geräte-Archiv im Profil <em>dieser Anwendung</em> auf diesem Rechner, getrennt vom Browser. Ein vorhandenes Browser-Archiv wird nicht automatisch übernommen – übertragen Sie es mit der Sicherungsdatei (<code>.atemapnoe</code>); umgekehrt genauso.</li>
+  <li><strong>Updates:</strong> es gibt keine automatische Aktualisierung. Für eine neue Version laden Sie die Datei erneut herunter und ersetzen das Programm; Ihre Archivdaten bleiben erhalten.</li>
+</ul>
+
+<h3>Warum zeigt das System eine Warnung?</h3>
+<p>Beim ersten Start prüfen macOS und Windows, ob ein Programm eine <strong>digitale Signatur</strong> trägt – eine Art Ausweis des Herausgebers. Apple und Microsoft stellen solche Ausweise nur gegen Jahresgebühr und Identitätsprüfung aus (Apple rund 99 US-Dollar im Jahr, Windows-Zertifikate sind ebenfalls kostenpflichtig). atemAPNOE ist ein privates, nicht kommerzielles Projekt; die Signatur wurde bewusst weggelassen. Die Warnung bedeutet also <strong>nicht</strong>, dass ein Schadprogramm gefunden wurde – nur, dass das System den Herausgeber nicht kennt.</p>
+<div class="notice warn">
+  <p>Bestätigen Sie das Öffnen nur, wenn Sie die Datei selbst von der eigenen GitHub-Seite heruntergeladen oder selbst erzeugt haben. Für Dateien aus anderen Quellen gilt das nicht.</p>
+</div>
+
+<h3>Erster Start unter macOS</h3>
+<ol>
+  <li>Öffnen Sie das Disk-Image (<code>.dmg</code>) per Doppelklick und ziehen Sie <code>atemAPNOE</code> z. B. in den Programme-Ordner.</li>
+  <li>Doppelklick auf das Programm. macOS meldet, dass es von einem unbekannten Entwickler stammt bzw. nicht überprüft werden kann.</li>
+  <li><strong>macOS 15 (Sequoia) und neuer:</strong> öffnen Sie die <em>Systemeinstellungen</em>, gehen Sie zu <em>Datenschutz &amp; Sicherheit</em>, scrollen Sie nach unten und klicken Sie bei der Meldung zu atemAPNOE auf <strong>„Trotzdem öffnen“</strong>. Bestätigen Sie mit Passwort oder Fingerabdruck.</li>
+  <li><strong>Ältere macOS-Versionen:</strong> klicken Sie das Programm mit der rechten Maustaste (oder <kbd>Ctrl</kbd> + Klick) an und wählen Sie <strong>„Öffnen“</strong>, danach im Dialog erneut <strong>„Öffnen“</strong>.</li>
+</ol>
+<p>Der Umweg ist nur beim allerersten Start nötig; danach merkt sich macOS die Entscheidung.</p>
+
+<h3>Erster Start unter Windows</h3>
+<ol>
+  <li>Doppelklick auf das Installationsprogramm (<code>.exe</code>). Windows zeigt das blaue Fenster „Windows hat Ihren PC geschützt“.</li>
+  <li>Klicken Sie auf <strong>„Weitere Informationen“</strong> und dann auf <strong>„Trotzdem ausführen“</strong>. Die Installation läuft ab, und das Programm startet.</li>
+</ol>
+
+<h2 id="faq">14. Fehlerbehebung / FAQ</h2>
 <dl>
   <dt><strong>Es werden keine Kurven angezeigt.</strong></dt>
   <dd>Für diesen Tag gibt es keine Detaildaten im Ordner <code>DATALOG</code>. Das Gerät hebt sie nur begrenzt auf. Tage mit Detaildaten haben im Kalender einen Punkt.</dd>
   <dt><strong>Der Ordner lässt sich nicht hineinziehen.</strong></dt>
   <dd>Manche Browser erlauben das Ziehen von Ordnern unter <code>file://</code> nicht. Nutzen Sie dann „SD-Karte / Ordner auswählen“.</dd>
+  <dt><strong>Die Desktop-App lässt sich nicht öffnen; macOS oder Windows zeigt eine Warnung.</strong></dt>
+  <dd>Erwartetes Verhalten für unsignierte Programme, siehe <a href="#desktop">Desktop-App</a>: unter macOS ab Version 15 über Systemeinstellungen → Datenschutz &amp; Sicherheit → „Trotzdem öffnen“ (davor per Rechtsklick → „Öffnen“), unter Windows über „Weitere Informationen“ → „Trotzdem ausführen“. Bestätigen Sie das nur bei Dateien, die Sie selbst heruntergeladen oder erzeugt haben.</dd>
   <dt><strong>Mein Gerät ist kein Stellar 150.</strong></dt>
   <dd>Andere ResMed-Geräte nutzen ähnliche Formate, sind aber nicht getestet. Prüfen Sie die Ergebnisse kritisch, z. B. durch Vergleich mit dem Gerätedisplay oder OSCAR. Die Datenprüfung zeigt Warnungen zu unbekannten Dateien oder Werten.</dd>
   <dt><strong>Der AHI weicht vom Gerät ab.</strong></dt>
@@ -256,11 +288,11 @@
   <dd>Bitte melden Sie ihn im Repository (siehe „Über“). Hängen Sie <strong>keine echten Gesundheitsdaten</strong> an; beschreiben Sie stattdessen Gerät, Firmware und die Meldung aus der Datenprüfung.</dd>
 </dl>
 
-<h2 id="haftung">14. Haftungsausschluss</h2>
+<h2 id="haftung">15. Haftungsausschluss</h2>
 <p>atemAPNOE ist <strong>kein Medizinprodukt</strong> im Sinne der Verordnung (EU) 2017/745 (MDR) und nicht für Diagnose, Therapie, Überwachung oder Therapieentscheidungen bestimmt. Die Software wird ohne jede Gewähr bereitgestellt, ohne Zusicherung von Richtigkeit, Vollständigkeit oder Eignung für einen bestimmten Zweck. Jede Haftung für Schäden, die aus der Nutzung entstehen, ist ausgeschlossen, soweit gesetzlich zulässig. Ausführlich: <code>DISCLAIMER.md</code> im Repository.</p>
 <p>ResMed, Stellar, AirSense, AirCurve, Lumis und Astral sind Marken der ResMed Ltd. atemAPNOE steht in keiner Verbindung zu ResMed. OSCAR ist ein unabhängiges Open-Source-Projekt.</p>
 
-<h2 id="lizenz">15. Lizenz</h2>
+<h2 id="lizenz">16. Lizenz</h2>
 <p>atemAPNOE ist gemeinfrei (<strong>The Unlicense</strong>): Sie dürfen es ohne Einschränkung nutzen, kopieren, verändern und weitergeben. Die mitgelieferten Bibliotheken uPlot und jsPDF stehen unter der MIT-Lizenz (siehe <code>THIRD_PARTY_LICENSES.md</code>).</p>
 
 <p class="help-foot">atemAPNOE 0.2.0 · <a href="https://github.com/cgdd-code/atemAPNOE" target="_blank" rel="noopener">github.com/cgdd-code/atemAPNOE</a> · The Unlicense</p>

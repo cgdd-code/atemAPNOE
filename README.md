@@ -21,6 +21,7 @@ Version **0.2.0** · [Changelog](CHANGELOG.md) · [User guide (EN)](help/en.html
 
 - [Quick start](#quick-start)
 - [Features](#features)
+- [Desktop app (Windows and macOS)](#desktop-app-windows-and-macos)
 - [Supported data and limitations](#supported-data-and-limitations)
 - [Privacy](#privacy)
 - [Architecture](#architecture)
@@ -118,6 +119,17 @@ German and English UI, switchable at any time; exports follow the UI language (O
 
 ![About dialog](docs/screenshots/en/13-about.png)
 
+## Desktop app (Windows and macOS)
+
+Besides the browser version, the same application exists as a standalone program – no browser, fully offline, identical features. Under the hood it is an Electron shell around the unchanged app.
+
+- **Where to get it:** on GitHub, tab *Actions* → workflow *Desktop* → latest run: the artifact whose name starts with `atemAPNOE-macos` (`.dmg` for Intel and Apple Silicon Macs, e.g. `atemAPNOE-macos-0.2.0`) or with `atemAPNOE-windows` (installer) – the trailing number is the program version. To build it yourself: `npm run dist:mac`; Windows installers come from the same workflow.
+- **Why is it unsigned?** On first launch, macOS and Windows check whether a program carries a **digital signature** – a kind of ID for its publisher. Apple and Microsoft issue such IDs only for an annual fee and an identity check (Apple about 99 US dollars per year, Windows certificates are paid, too). This private project buys none. The warning therefore does **not** mean that malware was found – only that the system does not know the publisher. Confirm the launch only if you downloaded the file from your own GitHub page or built it yourself.
+- **Starting on macOS:** double-click the app. On macOS 15 (Sequoia) and later: *System Settings* → *Privacy & Security* → scroll down → **“Open Anyway”** → confirm with password or fingerprint. On older macOS versions: right-click (or <kbd>Ctrl</kbd> + click) the app → *Open* → *Open* again in the dialog. Needed only on the very first launch; afterwards the app opens normally.
+- **Starting on Windows:** double-click the installer. In the blue “Windows protected your PC” window click **“More info”**, then **“Run anyway”**; the installation proceeds and the program starts.
+- **Archive and updates:** in the desktop app the device archive lives in the application's own profile, separate from the browser; move an existing browser archive via the `.atemapnoe` backup file. There is no auto-update: a new version simply replaces the program, archive data stays.
+- Step-by-step for beginners: [User guide – desktop app](help/en.html#desktop).
+
 ## Supported data and limitations
 
 - Tested with: **ResMed Stellar 150 only** (format `22_STELLAR_150V4`). Other ResMed devices use related formats and may partly work – untested.
@@ -130,7 +142,7 @@ German and English UI, switchable at any time; exports follow the UI language (O
 
 - 100 % local: no server, no CDN, no web fonts, no analytics. A Content Security Policy (`connect-src 'none'`) blocks network access; the automated tests check that the code contains no network APIs.
 - Without the archive, data stays in memory only and is gone when you close the tab. Only display preferences (language, theme, charts) are kept in `localStorage`.
-- The device archive is **opt-in**. It is stored **unencrypted** in the browser profile (IndexedDB) on this computer; Chrome shares that storage between all `file://` pages. Backup files contain all health data and the serial number – keep them safe.
+- The device archive is **opt-in**. It is stored **unencrypted** in the browser profile (IndexedDB) on this computer; Chrome shares that storage between all `file://` pages (in the desktop app the archive lives in the application's own profile instead). Backup files contain all health data and the serial number – keep them safe.
 - Serial number, diagnosis and body height are masked in the UI and excluded from exports by default.
 - The demo data and all screenshots in this repository are synthetic.
 
@@ -147,6 +159,8 @@ js/analytics/         statistics, downsampling
 js/archive/           device archive: hashing, comparison, IndexedDB/memory store, backup (ZIP)
 js/views/             daily view, overview, table, sidebar, charts, archive UI
 js/exporters/         OSCAR CSV, JSON/CSV/Markdown, PDF
+electron/             desktop shell (Electron): atemapnoe:// protocol, sandboxed window
+.github/workflows/    desktop builds (universal macOS, Windows setup), artifacts without release
 help/                 user guides (de, en)
 demo-data/            synthetic sample card
 demo-data-parts/      synthetic partial exports for the archive (older, other device, tampered, card reset)
@@ -164,6 +178,8 @@ npm run demo             # regenerate demo-data/ and tests/demo-expected.json
 npm install && npx playwright install chromium
 npm run screenshots      # regenerate docs/screenshots/{de,en}
 npm run check-version    # package.json, js/core/version.js and CHANGELOG agree
+npm run desktop          # run the desktop app from source (Electron)
+npm run dist:mac         # build the universal macOS program (.dmg) → out/
 ```
 
 Open `index.html?i18n-debug` to log any UI text that lacks an English translation.

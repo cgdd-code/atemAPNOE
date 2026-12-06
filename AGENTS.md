@@ -96,6 +96,10 @@ npm run dist:mac         # universal macOS .dmg → out/ (electron-builder, --pu
 - `electron/main.js` must stay free of network calls: `net.fetch` there only serves local `file://` URLs for the protocol handler. No updater, no crash reporting.
 - Packaging uses the `build.files` whitelist in `package.json`. Never widen it to `resmed/`, `tests/`, `tools/`, `demo-data*/`, `docs/` (except `docs/screenshots/`) or a bare `**/*` – the packer reads the working tree, not git, so real data would end up in the app. `npm test` fails on such patterns.
 - Windows is built on GitHub Actions (`.github/workflows/desktop.yml`, manual run or `v*` tag): artifacts only, `--publish never`, nothing leaves the private repo. The workflow needs a committed `package-lock.json` for `npm ci`.
+- Artifacts carry the version in their name: the workflow reads it from `package.json` (`atemAPNOE-{macos,windows}-<version>`), so the names stay correct at releases without manual upkeep.
+- Smoke-test the shell without UI interaction: `ATEMAPNOE_SMOKE=1 npx electron .` opens the window, waits for the page load and exits 0 (exit 1 on `did-fail-load`).
+- `electron/main.js` runs in the Electron main process, not in the browser renderer: never add it to `APP_SCRIPTS` in `tests/load-app.js`.
+- READMEs and user guides explain how to start the unsigned apps (Gatekeeper/SmartScreen) – keep those four documents in sync when the shell or signing behaviour changes.
 
 ## Before finishing a change
 

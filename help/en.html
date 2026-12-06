@@ -34,6 +34,7 @@
     <li><a href="#export">Exports</a></li>
     <li><a href="#privacy">Privacy and health data</a></li>
     <li><a href="#accessibility">Keyboard and accessibility</a></li>
+    <li><a href="#desktop">Desktop app for Windows and macOS</a></li>
     <li><a href="#faq">Troubleshooting / FAQ</a></li>
     <li><a href="#disclaimer">Disclaimer</a></li>
     <li><a href="#license">License</a></li>
@@ -234,12 +235,43 @@
   <li>The operating system's light/dark preference is followed until you switch it yourself.</li>
 </ul>
 
-<h2 id="faq">13. Troubleshooting / FAQ</h2>
+<h2 id="desktop">13. Desktop app for Windows and macOS</h2>
+<p>The same application also exists as a standalone program – no browser, fully offline, with identical features and handling. It is built from the same source files; there is no server and no network connection.</p>
+<ul>
+  <li><strong>Where to get it:</strong> on GitHub, tab <em>Actions</em> → workflow <em>Desktop</em> → latest run: download the artifact whose name starts with <code>atemAPNOE-macos</code> (disk image for Intel and Apple Silicon Macs, e.g. <code>atemAPNOE-macos-0.2.0</code>) or with <code>atemAPNOE-windows</code> (installer). The trailing number is the program version.</li>
+  <li><strong>Archive:</strong> in the desktop app the device archive lives in <em>this application's</em> profile on this computer, separate from the browser. An existing browser archive is not picked up automatically – move it with the backup file (<code>.atemapnoe</code>); the same applies in reverse.</li>
+  <li><strong>Updates:</strong> there is no automatic update. For a new version, download the file again and replace the program; your archive data stays.</li>
+</ul>
+
+<h3>Why does the system show a warning?</h3>
+<p>On first launch, macOS and Windows check whether a program carries a <strong>digital signature</strong> – a kind of ID for its publisher. Apple and Microsoft issue such IDs only for an annual fee and an identity check (Apple about 99 US dollars per year, Windows certificates are paid, too). atemAPNOE is a private, non-commercial project; the signature was deliberately left out. The warning therefore does <strong>not</strong> mean that malware was found – only that the system does not know the publisher.</p>
+<div class="notice warn">
+  <p>Confirm opening the app only if you downloaded the file from your own GitHub page yourself or built it yourself. This does not apply to files from other sources.</p>
+</div>
+
+<h3>First launch on macOS</h3>
+<ol>
+  <li>Open the disk image (<code>.dmg</code>) with a double-click and drag <code>atemAPNOE</code> into, say, the Applications folder.</li>
+  <li>Double-click the program. macOS reports that it comes from an unknown developer or cannot be verified.</li>
+  <li><strong>macOS 15 (Sequoia) and later:</strong> open <em>System Settings</em> → <em>Privacy &amp; Security</em>, scroll down and click <strong>“Open Anyway”</strong> next to the notice about atemAPNOE. Confirm with your password or fingerprint.</li>
+  <li><strong>Older macOS versions:</strong> right-click (or <kbd>Ctrl</kbd> + click) the program and choose <strong>“Open”</strong>, then <strong>“Open”</strong> again in the dialog.</li>
+</ol>
+<p>The detour is needed only on the very first launch; macOS remembers the decision afterwards.</p>
+
+<h3>First launch on Windows</h3>
+<ol>
+  <li>Double-click the installer (<code>.exe</code>). Windows shows the blue window “Windows protected your PC”.</li>
+  <li>Click <strong>“More info”</strong> and then <strong>“Run anyway”</strong>. The installation proceeds and the program starts.</li>
+</ol>
+
+<h2 id="faq">14. Troubleshooting / FAQ</h2>
 <dl>
   <dt><strong>No charts are shown.</strong></dt>
   <dd>There is no detailed data for this day in the <code>DATALOG</code> folder. The device keeps it only for a limited time. Days with detailed data have a dot in the calendar.</dd>
   <dt><strong>I cannot drag the folder in.</strong></dt>
   <dd>Some browsers do not allow dropping folders on <code>file://</code> pages. Use “Select SD card / folder” instead.</dd>
+  <dt><strong>The desktop app will not open; macOS or Windows shows a warning.</strong></dt>
+  <dd>Expected behaviour for unsigned programs, see <a href="#desktop">Desktop app</a>: on macOS 15 and later via System Settings → Privacy &amp; Security → “Open Anyway” (earlier versions via right-click → “Open”), on Windows via “More info” → “Run anyway”. Confirm this only for files you downloaded or built yourself.</dd>
   <dt><strong>My device is not a Stellar 150.</strong></dt>
   <dd>Other ResMed devices use similar formats but are untested. Check results critically, e.g. against the device display or OSCAR. The data check shows warnings about unknown files or values.</dd>
   <dt><strong>The AHI differs from the device.</strong></dt>
@@ -256,11 +288,11 @@
   <dd>Please report it in the repository (see About). Do <strong>not attach real health data</strong>; describe the device, firmware and the message from the data check instead.</dd>
 </dl>
 
-<h2 id="disclaimer">14. Disclaimer</h2>
+<h2 id="disclaimer">15. Disclaimer</h2>
 <p>atemAPNOE is <strong>not a medical device</strong> within the meaning of Regulation (EU) 2017/745 (MDR) and is not intended for diagnosis, therapy, monitoring or treatment decisions. The software is provided “as is”, without warranty of any kind, including accuracy, completeness or fitness for a particular purpose. Any liability for damages arising from its use is excluded to the extent permitted by law. Full text: <code>DISCLAIMER.md</code> in the repository.</p>
 <p>ResMed, Stellar, AirSense, AirCurve, Lumis and Astral are trademarks of ResMed Ltd. atemAPNOE is not affiliated with ResMed. OSCAR is an independent open-source project.</p>
 
-<h2 id="license">15. License</h2>
+<h2 id="license">16. License</h2>
 <p>atemAPNOE is released into the public domain (<strong>The Unlicense</strong>): you may use, copy, modify and distribute it without restriction. The bundled libraries uPlot and jsPDF are under the MIT license (see <code>THIRD_PARTY_LICENSES.md</code>).</p>
 
 <p class="help-foot">atemAPNOE 0.2.0 · <a href="https://github.com/cgdd-code/atemAPNOE" target="_blank" rel="noopener">github.com/cgdd-code/atemAPNOE</a> · The Unlicense</p>

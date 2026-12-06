@@ -21,6 +21,7 @@ Version **0.2.0** · [Changelog](CHANGELOG.md) · [Benutzeranleitung (DE)](help/
 
 - [Schnellstart](#schnellstart)
 - [Funktionen](#funktionen)
+- [Desktop-App (Windows und macOS)](#desktop-app-windows-und-macos)
 - [Unterstützte Daten und Grenzen](#unterstützte-daten-und-grenzen)
 - [Datenschutz](#datenschutz)
 - [Architektur](#architektur)
@@ -118,6 +119,17 @@ Oberfläche auf Deutsch und Englisch, jederzeit umschaltbar; Exporte folgen der 
 
 ![Über-Dialog](docs/screenshots/de/13-about.png)
 
+## Desktop-App (Windows und macOS)
+
+Zusätzlich zur Browser-Version gibt es dieselbe Anwendung als eigenständiges Programm – ohne Browser, vollständig offline, mit identischen Funktionen. Unter der Haube ist es eine Electron-Hülle um die unveränderte App.
+
+- **Beziehen:** im Repository auf GitHub unter dem Reiter *Actions* → Workflow *Desktop* → letzter Lauf: das Artefakt, dessen Name mit `atemAPNOE-macos` beginnt (`.dmg` für Intel- und Apple-Silicon-Macs, z. B. `atemAPNOE-macos-0.2.0`), bzw. mit `atemAPNOE-windows` (Installationsprogramm) – die Zahl am Ende ist die Programmversion. Selbst bauen: `npm run dist:mac`; Windows-Setups entstehen über denselben Workflow.
+- **Warum unsigniert?** Beim ersten Start prüfen macOS und Windows, ob ein Programm eine **digitale Signatur** trägt – eine Art Ausweis des Herausgebers. Apple und Microsoft stellen solche Ausweise nur gegen Jahresgebühr und Identitätsprüfung aus (Apple rund 99 US-Dollar im Jahr, Windows-Zertifikate ebenfalls kostenpflichtig). Dieses private Projekt kauft keinen. Die Warnung bedeutet deshalb **nicht**, dass ein Schadprogramm gefunden wurde – nur, dass das System den Herausgeber nicht kennt. Bestätigen Sie das Öffnen daher nur, wenn Sie die Datei von Ihrer eigenen GitHub-Seite geladen oder selbst erzeugt haben.
+- **Start unter macOS:** Doppelklick auf die App. Ab macOS 15 (Sequoia): *Systemeinstellungen* → *Datenschutz & Sicherheit* → nach unten scrollen → **„Trotzdem öffnen“** → mit Passwort oder Fingerabdruck bestätigen. Auf älteren macOS-Versionen: App per Rechtsklick (bzw. <kbd>Ctrl</kbd> + Klick) → *Öffnen* → im Dialog erneut *Öffnen*. Nur beim allerersten Start nötig, danach öffnet die App ganz normal.
+- **Start unter Windows:** Doppelklick auf das Setup. Im blauen Fenster „Windows hat Ihren PC geschützt“ auf **„Weitere Informationen“** und dann **„Trotzdem ausführen“** klicken; danach läuft die Installation und das Programm startet.
+- **Archiv und Updates:** in der Desktop-App liegt das Geräte-Archiv im Profil der Anwendung, getrennt vom Browser; ein vorhandenes Browser-Archiv übernehmen Sie über die `.atemapnoe`-Sicherungsdatei. Automatische Updates gibt es nicht: eine neue Version ersetzt einfach das Programm, die Archivdaten bleiben.
+- Schritt-für-Schritt für Einsteiger: [Benutzeranleitung – Desktop-App](help/de.html#desktop).
+
 ## Unterstützte Daten und Grenzen
 
 - Getestet mit: **nur ResMed Stellar 150** (Format `22_STELLAR_150V4`). Andere ResMed-Geräte nutzen verwandte Formate und funktionieren eventuell teilweise – ungetestet.
@@ -130,7 +142,7 @@ Oberfläche auf Deutsch und Englisch, jederzeit umschaltbar; Exporte folgen der 
 
 - 100 % lokal: kein Server, kein CDN, keine Webfonts, keine Analyse. Eine Content-Security-Policy (`connect-src 'none'`) sperrt Netzwerkzugriffe; die automatischen Tests prüfen, dass der Code keine Netzwerk-APIs enthält.
 - Ohne Archiv liegen Daten nur im Arbeitsspeicher und sind beim Schließen des Tabs weg. Nur Anzeige-Einstellungen (Sprache, Farbschema, Kurven) werden im `localStorage` gespeichert.
-- Das Geräte-Archiv ist **freiwillig**. Es liegt **unverschlüsselt** im Browserprofil (IndexedDB) auf diesem Rechner; Chrome teilt diesen Speicher zwischen allen `file://`-Seiten. Sicherungsdateien enthalten alle Gesundheitsdaten und die Seriennummer – sicher aufbewahren.
+- Das Geräte-Archiv ist **freiwillig**. Es liegt **unverschlüsselt** im Browserprofil (IndexedDB) auf diesem Rechner; Chrome teilt diesen Speicher zwischen allen `file://`-Seiten (in der Desktop-App liegt das Archiv stattdessen im Profil der Anwendung). Sicherungsdateien enthalten alle Gesundheitsdaten und die Seriennummer – sicher aufbewahren.
 - Seriennummer, Diagnose und Körpergröße sind in der Oberfläche maskiert und standardmäßig von Exporten ausgeschlossen.
 - Die Demodaten und alle Screenshots in diesem Repository sind synthetisch.
 
@@ -147,6 +159,8 @@ js/analytics/         Statistik, Downsampling
 js/archive/           Geräte-Archiv: Prüfsummen, Vergleich, IndexedDB-/Speicher-Ablage, Sicherung (ZIP)
 js/views/             Tagesansicht, Langzeit, Tabelle, Seitenleiste, Diagramme, Archiv-Oberfläche
 js/exporters/         OSCAR-CSV, JSON/CSV/Markdown, PDF
+electron/             Desktop-Hülle (Electron): atemapnoe://-Protokoll, Sandbox-Fenster
+.github/workflows/    Desktop-Builds (macOS universal, Windows-Setup), Artefakte ohne Release
 help/                 Benutzeranleitungen (de, en)
 demo-data/            synthetische Beispielkarte
 demo-data-parts/      synthetische Teil-Exporte für das Archiv (älter, anderes Gerät, verändert, Karte zurückgesetzt)
@@ -164,6 +178,8 @@ npm run demo             # demo-data/ und tests/demo-expected.json neu erzeugen
 npm install && npx playwright install chromium
 npm run screenshots      # docs/screenshots/{de,en} neu erzeugen
 npm run check-version    # package.json, js/core/version.js und CHANGELOG stimmen überein
+npm run desktop          # Desktop-App aus dem Quellcode starten (Electron)
+npm run dist:mac         # universelles macOS-Programm (.dmg) bauen → out/
 ```
 
 `index.html?i18n-debug` meldet in der Konsole jeden Oberflächentext ohne englische Übersetzung.
