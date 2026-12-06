@@ -2,7 +2,7 @@
 
 **English** · [Deutsch](README.de.md)
 
-Offline browser app to analyse and visualise the data of ResMed ventilators – daily charts, long-term statistics, data tables and exports (OSCAR CSV, JSON, CSV, Markdown, PDF). One HTML file, opened by double-click: no server, no installation, no account, no network.
+Offline browser app to analyse and visualise the exported data of ResMed ventilators (USB stick or SD card) – daily charts, long-term statistics, data tables and exports (OSCAR CSV, JSON, CSV, Markdown, PDF). One HTML file, opened by double-click: no server, no installation, no account, no network.
 
 **Website: [cgdd-code.github.io/atemAPNOE](https://cgdd-code.github.io/atemAPNOE/)** · **[Open the app in your browser](https://cgdd-code.github.io/atemAPNOE/app/)**
 
@@ -36,7 +36,7 @@ Version **0.3.0** · [Changelog](CHANGELOG.md) · [User guide (EN)](help/en.html
 
 1. Download or clone the repository.
 2. Double-click `index.html` (current Chrome, Edge, Firefox or Safari).
-3. Click **Select SD card / folder** and choose a *copy* of your ventilator's SD card – or drag the folder into the window.
+3. Export the device data (the Stellar 150 exports to a USB stick, other devices write to an SD card), click **Select export folder** and choose a *copy* of the export folder – or drag the folder into the window.
 4. No data at hand? Select the bundled [`demo-data/`](demo-data) folder: 60 days of **synthetic** data with four detailed nights.
 
 The UI language (German/English) is chosen from your browser and can be switched with **DE | EN** in the header. **Help** opens the detailed user guide.
@@ -45,17 +45,17 @@ The UI language (German/English) is chosen from your browser and can be switched
 
 ### Import
 
-Drop the whole card folder (with subfolders) or pick it via the button; single files work too. All files are read locally; a summary of what was found appears in the data check.
+Drop the whole export folder (with subfolders) or pick it via the button; single files work too. All files are read locally; a summary of what was found appears in the data check.
 
 ![Start page](docs/screenshots/en/01-start.png)
 
 ### Device archive (optional)
 
-The device keeps detailed nights only for a limited time. Enable the **device archive** and atemAPNOE keeps every import permanently in this browser (IndexedDB) – one archive per device, identified by serial number, product and model. Each newer export from the card **extends** the archive:
+The device keeps detailed nights only for a limited time. Enable the **device archive** and atemAPNOE keeps every import permanently in this browser (IndexedDB) – one archive per device, identified by serial number, product and model. Each newer export of the device data **extends** the archive:
 
-- Before anything is stored, a **check report** compares every day and session with the archive: *new*, *identical (confirmed)*, *completed* (a day still in progress at the previous export), *more complete in archive* (older export – nothing is overwritten) or *conflict*. At least one identical day or session proves that the export really continues the archive; a gap, a new device or a reset card must be confirmed.
+- Before anything is stored, a **check report** compares every day and session with the archive: *new*, *identical (confirmed)*, *completed* (a day still in progress at the previous export), *more complete in archive* (older export – nothing is overwritten) or *conflict*. At least one identical day or session proves that the export really continues the archive; a gap, a new device or reset device data must be confirmed.
 - Contradicting serial numbers or damaged core files **block** the import. Real conflicts are decided per entry (keep archive / use new version); both versions are stored and the decision can be changed later.
-- Raw files are stored unmodified and deduplicated by SHA-256 (gzip where it helps). Opening an archive merges all imports like one complete card; the data table shows the import history and the source of every day and session.
+- Raw files are stored unmodified and deduplicated by SHA-256 (gzip where it helps). Opening an archive merges all imports like one complete export; the data table shows the import history and the source of every day and session.
 - **Backup file** `.atemapnoe` per device (plain ZIP with the original files and a manifest) to survive clearing browser data or to move to another computer; restore merges with the same checks.
 
 ![Check report: the export extends the archive](docs/screenshots/en/15-archive-preview.png)
@@ -135,7 +135,7 @@ Besides the browser version, the same application exists as a standalone program
 
 ## Supported data and limitations
 
-- Tested with: **ResMed Stellar 150 only** (format `22_STELLAR_150V4`). Other ResMed devices use related formats and may partly work – untested.
+- Tested with: **ResMed Stellar 150 only** (format `22_STELLAR_150V4`). Other ResMed devices use related formats and may partly work – untested. The Stellar 150 exports its data to a USB stick; other ResMed devices write the same kind of folder to an SD card.
 - Reads `STR.edf`, `SCH/SEV/AEV.edf`, `DATALOG/*/{BRF,BRP,EVE,BBB,SAD}.edf`, `Identification.tgt`, `SETTINGS/*.tgt` and `ERRORLOG/`. See [docs/FORMAT.md](docs/FORMAT.md) and the full [format reference](docs/RESMED_STELLAR150_FORMAT_REFERENCE.md) (usable independently of atemAPNOE).
 - The Stellar 150 does not classify apnoeas as obstructive/central; they appear as “apnoea (unclassified)”.
 - Detailed charts exist only for nights still present in `DATALOG`.
@@ -157,7 +157,7 @@ Plain HTML, CSS and JavaScript – no build step, no framework, no modules (so i
 index.html            entry point (CSP, script order)
 js/core/              version, i18n, utilities, state bus, theme
 js/i18n/en.js         English dictionary (German text is the key)
-js/parser/            EDF/EDF+, .tgt, error log, ResMed card model
+js/parser/            EDF/EDF+, .tgt, error log, data model of an export
 js/analytics/         statistics, downsampling
 js/archive/           device archive: hashing, comparison, IndexedDB/memory store, backup (ZIP)
 js/views/             daily view, overview, table, sidebar, charts, archive UI
@@ -165,8 +165,8 @@ js/exporters/         OSCAR CSV, JSON/CSV/Markdown, PDF
 electron/             desktop shell (Electron): atemapnoe:// protocol, sandboxed window
 .github/workflows/    desktop builds (universal macOS, Windows setup), artifacts without release
 help/                 user guides (de, en)
-demo-data/            synthetic sample card
-demo-data-parts/      synthetic partial exports for the archive (older, other device, tampered, card reset)
+demo-data/            synthetic sample export
+demo-data-parts/      synthetic partial exports for the archive (older, other device, tampered, device data reset)
 tools/                demo-data generator, screenshots, version check
 tests/                tests against the demo data
 ```

@@ -1,6 +1,6 @@
-# ResMed SD card format – notes for developers
+# ResMed data export format – notes for developers
 
-This describes the file layout atemAPNOE reads, as observed on a **ResMed Stellar 150** (format generation `22_STELLAR_150V4`). It is reverse-engineered, incomplete and not endorsed by ResMed. Other device families (AirSense 10/11, AirCurve, Lumis, Astral) use related but different layouts. All examples below are generic or come from the synthetic `demo-data/`.
+This describes the file layout atemAPNOE reads, as observed in data exports of a **ResMed Stellar 150** (format generation `22_STELLAR_150V4`). The Stellar 150 exports to a USB stick; other ResMed devices write a similar folder to an SD card. It is reverse-engineered, incomplete and not endorsed by ResMed. Other device families (AirSense 10/11, AirCurve, Lumis, Astral) use related but different layouts. All examples below are generic or come from the synthetic `demo-data/`.
 
 > The complete, standalone format reference (byte layouts, all STR channels, `.tgt` key mappings, time model, sentinels, self-tests, privacy map, errata) is [RESMED_STELLAR150_FORMAT_REFERENCE.md](RESMED_STELLAR150_FORMAT_REFERENCE.md). This file keeps the short overview and atemAPNOE's own archive formats.
 
@@ -77,9 +77,9 @@ Keys atemAPNOE does not know are shown raw.
 
 ## Synthetic demo data
 
-`tools/make-demo-data.js` writes a complete card in this layout with invented values (fixed seed, placeholder serial number, no diagnosis or height). Expected values for the tests are written to `tests/demo-expected.json`.
+`tools/make-demo-data.js` writes a complete export in this layout with invented values (fixed seed, placeholder serial number, no diagnosis or height). Expected values for the tests are written to `tests/demo-expected.json`.
 
-Partial exports for the archive tests are written to `demo-data-parts/` (see its `README.txt`): an older export of the same device whose last day is still in progress, an export of another device, a copy with one modified day, and an export after a card reset.
+Partial exports for the archive tests are written to `demo-data-parts/` (see its `README.txt`): an older export of the same device whose last day is still in progress, an export of another device, a copy with one modified day, and an export after the device data was reset.
 
 ## Device archive (atemAPNOE's own format)
 
@@ -100,7 +100,7 @@ IndexedDB database `atemapnoe` (version 1):
 
 For every export atemAPNOE computes a fingerprint: device identity, files with SHA-256, per STR day a signature of all raw values plus usage mask, AHI/AI and on/off intervals, per session start, duration, end marker and file types, the settings-change log (SCH) and the start points of STR and SCH. Comparison with the archive state (all previous imports folded in order) classifies each day and session as *added*, *same*, *extended* (archive version was a prefix: day still in progress or incomplete session), *older* (archive is more complete) or *conflict*, and the whole export as `new-machine`, `extends`, `duplicate`, `no-overlap`, `conflicts` or `blocked`.
 
-When an archive is opened, root files of each import appear as `imports/<seq>/…` in a virtual card and each session's files are taken from the import chosen by the fold. The parser merges STR day by day (explicit decision first, then the newest export), deduplicates SCH/SEV/AEV entries and unites error-log entries.
+When an archive is opened, root files of each import appear as `imports/<seq>/…` in a virtual export and each session's files are taken from the import chosen by the fold. The parser merges STR day by day (explicit decision first, then the newest export), deduplicates SCH/SEV/AEV entries and unites error-log entries.
 
 ### Backup file `.atemapnoe`
 

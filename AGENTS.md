@@ -1,10 +1,10 @@
 # AGENTS.md
 
-Guidance for AI coding agents (Claude Code, Codex, Copilot …) working on **atemAPNOE**: an offline browser app that reads ResMed SD card exports (EDF/EDF+, `.tgt`) and shows daily charts, long-term statistics, tables and exports, with an optional per-device archive in IndexedDB.
+Guidance for AI coding agents (Claude Code, Codex, Copilot …) working on **atemAPNOE**: an offline browser app that reads exported ResMed device data (USB stick or SD card; EDF/EDF+, `.tgt`) and shows daily charts, long-term statistics, tables and exports, with an optional per-device archive in IndexedDB.
 
 User-facing documentation is in `README.md` / `README.de.md`, `help/{de,en}.html` and `docs/FORMAT.md`. This file covers how to work on the code.
 
-**Before touching a parser, read [docs/RESMED_STELLAR150_FORMAT_REFERENCE.md](docs/RESMED_STELLAR150_FORMAT_REFERENCE.md).** It is the verified, anonymised reference for every file on the card, including the pitfalls (errata) found during the audit. New format findings go there, with how they were verified and never with real values.
+**Before touching a parser, read [docs/RESMED_STELLAR150_FORMAT_REFERENCE.md](docs/RESMED_STELLAR150_FORMAT_REFERENCE.md).** It is the verified, anonymised reference for every file of a device data export, including the pitfalls (errata) found during the audit. New format findings go there, with how they were verified and never with real values.
 
 ## Hard rules
 
@@ -41,7 +41,7 @@ index.html            entry point: CSP, dialogs, script order (dependencies firs
 css/main.css          all styles (light/dark via CSS variables)
 js/core/              version.js (name, version, repo), i18n, util (U.el, formatting, download), bus/state, theme
 js/i18n/en.js         English dictionary
-js/parser/            edf, edfplus, tgt (CRC32), errorlog, resmed.js (card model, multi-export merge, PARSER_VERSION)
+js/parser/            edf, edfplus, tgt (CRC32), errorlog, resmed.js (export data model, multi-export merge, PARSER_VERSION)
 js/analytics/         statistics, downsampling, hour windows (pure logic for the hourly PDF)
 js/archive/           hash (SHA-256, gzip), compare (fingerprint, fold, compare, resolve – pure logic),
                       store-idb / store-mem (same interface), archive (analyze/commit/open), backup (.atemapnoe ZIP)
@@ -52,7 +52,7 @@ electron/             Electron desktop shell (see "Desktop shell"): atemapnoe://
 help/                 user guides de/en (screenshots from docs/screenshots/)
 site/                 GitHub Pages landing page (de/en in one file, data-l="de|en"); built by tools/build-site.js
                       together with the app under /app/, deployed by .github/workflows/pages.yml
-demo-data/            synthetic card (generated); demo-data-parts/: synthetic partial exports for archive tests
+demo-data/            synthetic device export (generated); demo-data-parts/: synthetic partial exports for archive tests
 tools/                make-demo-data.js, screenshots.js, make-icon.js (Playwright), check-version.js
 tests/                run-tests.js, archive-tests.js, load-app.js (loads app scripts into a Node vm)
 ```

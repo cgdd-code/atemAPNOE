@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* SPDX-License-Identifier: Unlicense
  *
- * Erzeugt SYNTHETISCHE Demodaten im Format einer ResMed-Stellar-150-SD-Karte (demo-data/).
+ * Erzeugt SYNTHETISCHE Demodaten im Format eines ResMed-Stellar-150-Datenexports (demo-data/).
  * Alle Werte sind erfunden (deterministischer Zufallsgenerator mit festem Seed) – keine echten
  * Patientendaten. Die Seriennummer ist ein offensichtlicher Platzhalter; Diagnose und Körpergröße
  * fehlen bewusst.
@@ -353,9 +353,9 @@ const prog = (ipap, ps) => [['MOP', 4], ['MSK', 3], ['IPP', hex(ipap / 0.2)], ['
   ['IPC', hex(10 / 0.2)], ['STP', hex(4 / 0.2)], ['HPA', hex(30)], ['NVM', 1]];
 
 /**
- * Schreibt einen kompletten Kartenstand.
- *  first/last  STR-Tage (Index); first > 0 simuliert eine neu formatierte Karte
- *  nights      Tage (Index), deren Detaildaten (DATALOG) noch auf der Karte liegen
+ * Schreibt einen kompletten Exportstand.
+ *  first/last  STR-Tage (Index); first > 0 simuliert zurückgesetzte Gerätedaten
+ *  nights      Tage (Index), deren Detaildaten (DATALOG) noch im Export enthalten sind
  *  exportAt    Zeitpunkt des Exports (Wanduhr) – spätere Einträge fehlen, ein laufender Tag ist gekürzt
  *  serial      Seriennummer, mods { dayIndex: { feld: wert } } verändert Tageswerte
  */
@@ -418,14 +418,14 @@ const C = writeExport(path.join(PARTS, 'C-other-device'), { last: 9, exportAt: p
   note: 'A different (fictitious) device / Ein anderes (fiktives) Gerät' });
 const E_FIRST = 45;
 const E = writeExport(path.join(PARTS, 'E-card-reset'), { first: E_FIRST, nights: [],
-  note: 'Card formatted before day 46: no overlap with A / Karte vor Tag 46 formatiert: keine Überschneidung mit A' });
+  note: 'Device data reset before day 46: no overlap with A / Gerätedaten vor Tag 46 zurückgesetzt: keine Überschneidung mit A' });
 fs.writeFileSync(path.join(PARTS, 'README.txt'),
   'Synthetic partial exports for the archive tests (tests/archive-tests.js). All values are invented.\n'
   + 'Synthetische Teil-Exporte für die Archivtests (tests/archive-tests.js). Alle Werte sind erfunden.\n\n'
   + '  A-older         older export of the demo device (days 1–40, day 40 in progress, 2 detail nights not in demo-data)\n'
   + '  D-tampered      like A without detail data, one overlapping day altered (conflict)\n'
   + '  C-other-device  different serial number (must never be mixed)\n'
-  + '  E-card-reset    STR starts at day 46 (card formatted), no overlap with A\n');
+  + '  E-card-reset    STR starts at day 46 (device data reset), no overlap with A\n');
 
 /* ---------------------------------------------------------------- Sollwerte */
 const lateDays = lateIdx.map(i => plan[i]);

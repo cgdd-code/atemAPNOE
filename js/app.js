@@ -89,7 +89,7 @@
       const t0 = performance.now();
       const model = await RM.parser.resmed.load(entries, { onProgress: progressCb });
       if (!model.days.size) {
-        throw new Error(t('In der Auswahl wurden keine auswertbaren ResMed-Daten gefunden (STR.edf oder DATALOG-Sessions). Bitte den kompletten Ordner der SD-Karte wählen.'));
+        throw new Error(t('In der Auswahl wurden keine auswertbaren ResMed-Daten gefunden (STR.edf oder DATALOG-Sessions). Bitte den kompletten Exportordner des Geräts wählen.'));
       }
       const errors = model.warnings.filter(w => w.level === 'error').length;
       const doneText = t('Fertig: {s} Sessions, {d} Tage in {ms} ms', { s: model.sessions.length, d: model.days.size, ms: Math.round(performance.now() - t0) }) + (errors ? ` · ${t('{n} Fehler (siehe Daten-Tabelle → Datenprüfung)', { n: errors })}` : '') + '.';

@@ -1,6 +1,6 @@
-# ResMed Stellar 150 – SD card format reference
+# ResMed Stellar 150 – data export format reference
 
-A standalone, implementation-oriented description of the files a **ResMed Stellar 150** writes to its SD card. Everything needed to write a parser from scratch, in any language and independent of atemAPNOE, is collected here. It consolidates an initial byte-level analysis and an independent audit of that analysis. Where the audit corrected the analysis, only the corrected statement is given; the corrections are listed in [§16](#16-errata-mistakes-to-avoid).
+A standalone, implementation-oriented description of the files a **ResMed Stellar 150** writes when its data is exported. The Stellar 150 exports to a **USB stick**; other ResMed devices (e.g. AirSense, AirCurve) write the same kind of folder to an **SD card**, so this document speaks of the *export* (the folder on the export medium) rather than of a card. Everything needed to write a parser from scratch, in any language and independent of atemAPNOE, is collected here. It consolidates an initial byte-level analysis and an independent audit of that analysis. Where the audit corrected the analysis, only the corrected statement is given; the corrections are listed in [§16](#16-errata-mistakes-to-avoid).
 
 > **Provenance and privacy.** All statements were derived from **one real export** of a single device (format generation `22_STELLAR_150V4`, about a hundred EDF files, a few dozen sessions, several months of daily records) and cross-checked against each other and against open-source implementations.
 >
@@ -20,7 +20,7 @@ A standalone, implementation-oriented description of the files a **ResMed Stella
 ## Contents
 
 1. [Rules that matter most](#1-rules-that-matter-most)
-2. [Card layout and file routing](#2-card-layout-and-file-routing)
+2. [Export layout and file routing](#2-export-layout-and-file-routing)
 3. [Device identity](#3-device-identity)
 4. [EDF files: header, signals, samples, integrity](#4-edf-files-header-signals-samples-integrity)
 5. [EDF+ annotation files (TAL)](#5-edf-annotation-files-tal)
@@ -71,7 +71,7 @@ A standalone, implementation-oriented description of the files a **ResMed Stella
 
 9. SCH entries have the form **`Key:<old>:<new>`**. The *last* value is the new state. **[V]**
 10. `.tgt` numeric values are **hexadecimal ASCII**. Keep raw strings and decode only through verified mappings ([§9.3](#93-verified-key-mappings)). **[V] [D]**
-11. **Health data on the card** goes beyond the measurements:
+11. **Health data in the export** goes beyond the measurements:
     - the diagnosis (`#PAT`, SCH `Pathology`)
     - the body height (`#PHT`, SCH `Height`, STR `patientHeight`)
 
@@ -79,10 +79,10 @@ A standalone, implementation-oriented description of the files a **ResMed Stella
 
 ---
 
-## 2. Card layout and file routing
+## 2. Export layout and file routing
 
 ```
-<card root>/
+<export root>/
 ├── Identification.tgt  (+ .crc, 4 B)   device identity (plain text)
 ├── STR.edf             (+ .crc, 8 B)   daily summary, 1 record per usage day
 ├── SCH.edf             (+ .crc)        settings-change log (EDF+D)
@@ -122,10 +122,10 @@ Facts about this layout:
 | `Settings*.tgt` | settings |
 | `errorLog.txt`, `errorLogOneShot.txt`, `fsversion.txt` | error log / version |
 | `*.crc` | pair with the file of the same base name |
-| `.DS_Store`, `._*`, `Thumbs.db`, `desktop.ini` | ignore (OS artefacts from copying the card) |
+| `.DS_Store`, `._*`, `Thumbs.db`, `desktop.ini` | ignore (OS artefacts from copying the export) |
 | anything else | keep as "unknown", warn, do not fail |
 
-Other session types exist on other ResMed devices (`PLD`, `CSL`, `SA2` …) **[X]**. Accept unknown three-letter types and warn. A card from an AirSense 11 uses `Identification.json` instead of `.tgt`; that is a different format generation.
+Other session types exist on other ResMed devices (`PLD`, `CSL`, `SA2` …) **[X]**. Accept unknown three-letter types and warn. An export from an AirSense 11 uses `Identification.json` instead of `.tgt`; that is a different format generation.
 
 ---
 
@@ -144,7 +144,7 @@ Other session types exist on other ResMed devices (`PLD`, `CSL`, `SA2` …) **[X
 
 The same `SRN`, `MID` and `VID` appear in the record field of **every** EDF header (`SRN=<18 digits>  MID=<dec>  VID=<dec>`, see [§4.1](#41-header-256-bytes)). `SettingsTargetInfo.tgt` repeats `#SRN` and `#VID`. **[V]**
 
-**Identity check [D]:** the serial number must be identical in `Identification.tgt`, `SettingsTargetInfo.tgt` and all EDF record fields. A mismatch means a mixed export (files from two cards) or modified files. Warn, or refuse when merging into an archive. A stable device key is `hash(PNA | SID | SRN)`; it keeps the serial number out of keys and file names.
+**Identity check [D]:** the serial number must be identical in `Identification.tgt`, `SettingsTargetInfo.tgt` and all EDF record fields. A mismatch means a mixed export (files from two devices or exports) or modified files. Warn, or refuse when merging into an archive. A stable device key is `hash(PNA | SID | SRN)`; it keeps the serial number out of keys and file names.
 
 ---
 
@@ -157,7 +157,7 @@ All fields are ASCII, padded on the right with spaces. **[V]**
 | Offset | Length | Field | Observed content |
 |---|---|---|---|
 | 0 | 8 | version | `0` |
-| 8 | 80 | patient ID | always `X X X X` (placeholder; no patient data on the card) |
+| 8 | 80 | patient ID | always `X X X X` (placeholder; no patient data in the export) |
 | 88 | 80 | recording ID | `Startdate DD-MON-YYYY X X X SRN=<18 digits>  MID=<n>  VID=<n>` |
 | 168 | 8 | start date | `dd.mm.yy` |
 | 176 | 8 | start time | `hh.mm.ss` |
@@ -457,7 +457,7 @@ All three are EDF+D files with onsets relative to their own header start. They d
 | Clock | `Time:<oldEpoch>:<newEpoch>` – **clock change**; epochs are device-local seconds since 1970 |
 
 - Treat unknown keys as raw `key/old/new` triples. **[D]**
-- SCH entries are a good continuity check between exports: every SCH entry of an older export should reappear in a newer export unless the card was reset. **[D]**
+- SCH entries are a good continuity check between exports: every SCH entry of an older export should reappear in a newer export unless the device data was reset. **[D]**
 
 ### 8.2 SEV – usage and device events
 
@@ -465,7 +465,7 @@ All three are EDF+D files with onsets relative to their own header start. They d
 |---|---|
 | `Mask_On` / `Mask_Off` | mask phase start / end; not strictly alternating (two `Mask_Off` in a row occur) |
 | `Circuit_Learn_Mode_Passed` | circuit calibration passed |
-| `USB_Mounted` / `USB_Unmounted` | card access, e.g. at export time |
+| `USB_Mounted` / `USB_Unmounted` | export medium (USB stick) access, e.g. at export time |
 | `Recording starts` / `Recording ends` | log frame |
 
 Keep events raw and tolerate unpaired events. **[V] [D]**
@@ -584,7 +584,7 @@ These relations were verified on every usage day with detailed data. They can be
 
 A mismatch in AHI or medians usually means one of these:
 - sessions that cross the 12:00 boundary
-- sessions missing from `DATALOG`, since the card keeps detailed data only for a limited time
+- sessions missing from `DATALOG`, since the device keeps detailed data only for a limited time
 
 It does not necessarily mean a parser bug.
 
@@ -592,12 +592,12 @@ It does not necessarily mean a parser bug.
 
 ## 13. Personal and health data map
 
-What is **not** on the card **[V]**:
+What is **not** in the export **[V]**:
 - The EDF patient field is always `X X X X` in every file.
 - There are no names and no dates of birth.
 - File and folder names contain only dates and times.
 
-What **is** on the card:
+What **is** in the export:
 
 | Category | Location |
 |---|---|
@@ -616,13 +616,13 @@ What **is** on the card:
 - Anonymise at the **data-model level** (e.g. JSON export without these fields), not by rewriting binary files. Rewriting EDF files invalidates the `.crc` files, and their algorithm is unknown, so they cannot be recomputed.
 - If binary redaction is unavoidable, overwrite the 18 serial digits **in place** with `X` (the length stays the same, so the structure formula still holds), remove the affected `.crc` files and document the redaction.
 - A patient-field guard (`/^X( X){3}$/`) detects future firmware that writes real patient data.
-- Never commit real card data to a repository and never paste it into issues. Test with synthetic data.
+- Never commit real exported device data to a repository and never paste it into issues. Test with synthetic data.
 
 ---
 
 ## 14. Several exports of the same device
 
-The card overwrites old detailed data. Keeping a long history therefore means merging several exports of the same device over time. Rules derived while implementing this in atemAPNOE (verified with synthetic partial exports and with a real export split into two overlapping parts) **[D]**:
+The device overwrites old detailed data. Keeping a long history therefore means merging several exports of the same device over time. Rules derived while implementing this in atemAPNOE (verified with synthetic partial exports and with a real export split into two overlapping parts) **[D]**:
 
 **Identity**
 - Same device = same `PNA | SID | SRN`.
@@ -643,8 +643,8 @@ The card overwrites old detailed data. Keeping a long history therefore means me
 **Continuity and duplicates**
 - At least one identical day or session proves that two exports overlap.
 - A gap without overlap can only be linked through the serial number; ask the user.
-- A different STR header start (first noon) between exports suggests the card was formatted or replaced.
-- SCH entries of the older export missing from the newer one suggest a card reset.
+- A different STR header start (first noon) between exports suggests the device data was reset or the export comes from a different medium or device.
+- SCH entries of the older export missing from the newer one suggest a reset of the device data.
 - Store raw files content-addressed (SHA-256). An export whose files are all known is a duplicate.
 
 ---
@@ -659,10 +659,10 @@ The card overwrites old detailed data. Keeping a long history therefore means me
 | `js/parser/edfplus.js` | TAL parsing |
 | `js/parser/tgt.js` | `.tgt` parsing, CRC-32, verified key mappings |
 | `js/parser/errorlog.js` | error log |
-| `js/parser/resmed.js` | card model: routing, sessions, STR days, sentinels, identity checks, multi-export merge |
+| `js/parser/resmed.js` | export data model: routing, sessions, STR days, sentinels, identity checks, multi-export merge |
 | `js/analytics/stats.js` | AHI self-test, usage statistics |
 | `js/archive/compare.js` | export fingerprint and merge / conflict rules ([§14](#14-several-exports-of-the-same-device)) |
-| `tools/make-demo-data.js` | **generator for synthetic cards** in exactly this format; the best way to create test data without personal data |
+| `tools/make-demo-data.js` | **generator for synthetic exports** in exactly this format; the best way to create test data without personal data |
 | `docs/FORMAT.md` | short format notes plus atemAPNOE's own archive and backup formats |
 
 **External sources** (used only as a cross-check; every statement above rests on the bytes):

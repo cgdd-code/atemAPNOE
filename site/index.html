@@ -10,7 +10,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; style-src 'self'; script-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
   <title>atemAPNOE – Beatmungsdaten verstehen, privat und offline</title>
-  <meta name="description" content="atemAPNOE zeigt die SD-Karten-Daten von ResMed-Beatmungsgeräten als Kurven, Statistiken und Berichte – kostenlos, gemeinfrei, komplett lokal im Browser oder als Desktop-App. / Free, offline viewer for ResMed ventilator SD card data.">
+  <meta name="description" content="atemAPNOE zeigt exportierte Daten von ResMed-Beatmungsgeräten (USB-Stick oder SD-Karte) als Kurven, Statistiken und Berichte – kostenlos, gemeinfrei, komplett lokal im Browser oder als Desktop-App. / Free, offline viewer for exported ResMed ventilator data (USB stick or SD card).">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="site.css">
   <script src="site.js" defer></script>
@@ -52,8 +52,8 @@
         <span data-l="en">Understand your ventilation data –<br><em>private, offline, free.</em></span>
       </h1>
       <p class="lead">
-        <span data-l="de">Ihr Gerät schreibt jede Nacht genaue Messwerte auf die SD-Karte. atemAPNOE macht daraus übersichtliche Kurven, Langzeit-Statistiken und Berichte für Sie und Ihre Ärztin oder Ihren Arzt. Alles bleibt auf Ihrem Rechner.</span>
-        <span data-l="en">Your device records detailed readings to its SD card every night. atemAPNOE turns them into clear charts, long-term statistics and reports for you and your doctor. Everything stays on your computer.</span>
+        <span data-l="de">Ihr Gerät zeichnet jede Nacht genaue Messwerte auf. Exportieren Sie sie auf einen USB-Stick oder eine SD-Karte, und atemAPNOE macht daraus übersichtliche Kurven, Langzeit-Statistiken und Berichte für Sie und Ihre Ärztin oder Ihren Arzt. Alles bleibt auf Ihrem Rechner.</span>
+        <span data-l="en">Your device records detailed readings every night. Export them to a USB stick or an SD card, and atemAPNOE turns them into clear charts, long-term statistics and reports for you and your doctor. Everything stays on your computer.</span>
       </p>
       <div class="cta">
         <a class="btn btn-primary" href="app/">
@@ -102,9 +102,9 @@
     <ol class="steps">
       <li>
         <span class="num">1</span>
-        <h3><span data-l="de">Karte kopieren</span><span data-l="en">Copy the card</span></h3>
-        <p data-l="de">SD-Karte aus dem Gerät nehmen und den Inhalt in einen Ordner auf Ihrem Rechner kopieren. So bleibt das Original unberührt.</p>
-        <p data-l="en">Take the SD card out of the device and copy its contents to a folder on your computer. The original stays untouched.</p>
+        <h3><span data-l="de">Daten exportieren</span><span data-l="en">Export the data</span></h3>
+        <p data-l="de">Gerätedaten laut Bedienungsanleitung auf einen USB-Stick exportieren (z. B. Stellar 150) oder die SD-Karte entnehmen (z. B. AirSense). Den Inhalt in einen Ordner auf Ihrem Rechner kopieren, so bleibt das Original unberührt.</p>
+        <p data-l="en">Export the device data to a USB stick as described in the manual (e.g. Stellar 150), or take out the SD card (e.g. AirSense). Copy the contents to a folder on your computer, so the original stays untouched.</p>
       </li>
       <li>
         <span class="num">2</span>
@@ -121,8 +121,8 @@
     </ol>
     <figure class="shot shot-wide">
       <img loading="lazy" src="img/de/01-start.png" data-src-de="img/de/01-start.png" data-src-en="img/en/01-start.png"
-           data-alt-de="Startseite: SD-Karte oder Ordner auswählen" data-alt-en="Start page: choose SD card or folder"
-           alt="Startseite: SD-Karte oder Ordner auswählen" width="1440" height="900">
+           data-alt-de="Startseite: Exportordner auswählen" data-alt-en="Start page: choose the export folder"
+           alt="Startseite: Exportordner auswählen" width="1440" height="900">
     </figure>
   </div>
 </section>
@@ -181,8 +181,8 @@
     <article class="feature rev">
       <div class="f-text">
         <h3><span data-l="de">Ihr eigenes Langzeit-Archiv</span><span data-l="en">Your own long-term archive</span></h3>
-        <p data-l="de">Das Gerät hebt detaillierte Nächte nur eine begrenzte Zeit auf. Wenn Sie möchten, bewahrt atemAPNOE jeden Import dauerhaft auf Ihrem Rechner auf und ergänzt das Archiv mit jeder neuen Kartenkopie. Vorher zeigt ein Prüfbericht genau, was neu ist, was bestätigt wird und wo etwas nicht zusammenpasst. Überschrieben wird nichts.</p>
-        <p data-l="en">The device keeps detailed nights only for a limited time. If you wish, atemAPNOE keeps every import on your computer and adds each new copy of the card to the archive. A check report first shows exactly what is new, what is confirmed and where something does not match. Nothing is overwritten.</p>
+        <p data-l="de">Das Gerät hebt detaillierte Nächte nur eine begrenzte Zeit auf. Wenn Sie möchten, bewahrt atemAPNOE jeden Import dauerhaft auf Ihrem Rechner auf und ergänzt das Archiv mit jedem neuen Export. Vorher zeigt ein Prüfbericht genau, was neu ist, was bestätigt wird und wo etwas nicht zusammenpasst. Überschrieben wird nichts.</p>
+        <p data-l="en">The device keeps detailed nights only for a limited time. If you wish, atemAPNOE keeps every import on your computer and adds each new export to the archive. A check report first shows exactly what is new, what is confirmed and where something does not match. Nothing is overwritten.</p>
         <ul class="ticks">
           <li data-l="de">freiwillig, standardmäßig aus</li>
           <li data-l="en">optional, off by default</li>
@@ -257,8 +257,8 @@
       </div>
       <div class="pcard">
         <h3><span data-l="de">Auch online lokal</span><span data-l="en">Local even online</span></h3>
-        <p data-l="de">Die Browser-Version auf dieser Website lädt nur das Programm. Ihre Karte wird trotzdem ausschließlich auf Ihrem Rechner gelesen. Wenn Sie das Archiv nutzen, liegt es unverschlüsselt im Speicher Ihres Browsers für diese Website.</p>
-        <p data-l="en">The browser version on this website only loads the program. Your card is still read on your computer only. If you use the archive, it is stored unencrypted in your browser's storage for this website.</p>
+        <p data-l="de">Die Browser-Version auf dieser Website lädt nur das Programm. Ihre Gerätedaten werden trotzdem ausschließlich auf Ihrem Rechner gelesen. Wenn Sie das Archiv nutzen, liegt es unverschlüsselt im Speicher Ihres Browsers für diese Website.</p>
+        <p data-l="en">The browser version on this website only loads the program. Your device data is still read on your computer only. If you use the archive, it is stored unencrypted in your browser's storage for this website.</p>
       </div>
     </div>
   </div>
@@ -318,9 +318,9 @@
   <div class="wrap">
     <div class="format-in">
       <p class="eyebrow light"><span data-l="de">Für Entwicklerinnen und Entwickler</span><span data-l="en">For developers</span></p>
-      <h2 id="format-h"><span data-l="de">Das SD-Karten-Format des Stellar 150, offen dokumentiert</span><span data-l="en">The Stellar 150 SD card format, openly documented</span></h2>
-      <p class="lead" data-l="de">Für atemAPNOE wurde jede Datei einer Stellar-150-Karte Byte für Byte untersucht und in einem unabhängigen Audit nachgeprüft. Das Ergebnis ist eine eigenständige Referenz: alles, was man braucht, um einen eigenen Parser in jeder Programmiersprache zu schreiben, auch ganz ohne atemAPNOE. Sie enthält <b>keine echten Daten</b>; alle Beispielwerte sind erfunden. Die Dokumente sind auf Englisch.</p>
-      <p class="lead" data-l="en">For atemAPNOE, every file on a Stellar 150 card was examined byte by byte and checked again in an independent audit. The result is a standalone reference: everything you need to write your own parser in any language, even without atemAPNOE. It contains <b>no real data</b>; every example value is invented.</p>
+      <h2 id="format-h"><span data-l="de">Das Exportformat des Stellar 150, offen dokumentiert</span><span data-l="en">The Stellar 150 data export format, openly documented</span></h2>
+      <p class="lead" data-l="de">Für atemAPNOE wurde jede Datei eines Stellar-150-Exports Byte für Byte untersucht und in einem unabhängigen Audit nachgeprüft. Das Ergebnis ist eine eigenständige Referenz: alles, was man braucht, um einen eigenen Parser in jeder Programmiersprache zu schreiben, auch ganz ohne atemAPNOE. Sie enthält <b>keine echten Daten</b>; alle Beispielwerte sind erfunden. Die Dokumente sind auf Englisch.</p>
+      <p class="lead" data-l="en">For atemAPNOE, every file of a Stellar 150 data export was examined byte by byte and checked again in an independent audit. The result is a standalone reference: everything you need to write your own parser in any language, even without atemAPNOE. It contains <b>no real data</b>; every example value is invented.</p>
 
       <h3 class="kh"><span data-l="de">Die wichtigsten Erkenntnisse</span><span data-l="en">Key findings</span></h3>
       <div class="findings">
@@ -356,8 +356,8 @@
         </div>
         <div>
           <b><span data-l="de">Mehr als Messwerte</span><span data-l="en">More than readings</span></b>
-          <p data-l="de">Die Karte enthält auch Diagnose, Körpergröße und in vielen Dateien die Seriennummer. Die Referenz listet jede Fundstelle.</p>
-          <p data-l="en">The card also holds the diagnosis, body height and, in many files, the serial number. The reference lists every location.</p>
+          <p data-l="de">Der Export enthält auch Diagnose, Körpergröße und in vielen Dateien die Seriennummer. Die Referenz listet jede Fundstelle.</p>
+          <p data-l="en">The export also holds the diagnosis, body height and, in many files, the serial number. The reference lists every location.</p>
         </div>
         <div>
           <b><span data-l="de">Fehler, die man vermeiden sollte</span><span data-l="en">Mistakes to avoid</span></b>

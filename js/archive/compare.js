@@ -219,13 +219,13 @@
       const from = Math.max(fp.schStart, st.schMin), to = Math.min(fp.exportEnd, st.schMax);
       const fpSch = new Set(fp.sch);
       const missing = [...st.sch].filter(k => { const t = +k.split('|')[0]; return t >= from && t <= to && !fpSch.has(k); });
-      if (missing.length) confirm('sch-missing', '{n} Einstellungsänderung(en) aus dem Archiv fehlen im Einstellungsprotokoll dieses Exports (Karte zurückgesetzt oder fremde Karte?).', { n: missing.length });
+      if (missing.length) confirm('sch-missing', '{n} Einstellungsänderung(en) aus dem Archiv fehlen im Einstellungsprotokoll dieses Exports (Gerätedaten zurückgesetzt oder Export eines anderen Geräts?).', { n: missing.length });
     }
     // 9: Uhrumstellungen
     const newClock = fp.sch.filter(k => k.includes('|Time:') && !st.sch.has(k));
     if (newClock.length) note('{n} neue Uhrumstellung(en) im Export.', { n: newClock.length });
     // 10: STR-Anker
-    if (fp.strStart != null && st.strStarts.size && !st.strStarts.has(fp.strStart)) note('Die Tagesstatistik dieses Exports beginnt an einem anderen Tag als bisher ({d:date}) – vermutlich wurde die Karte formatiert oder gewechselt.', { d: fp.strStart });
+    if (fp.strStart != null && st.strStarts.size && !st.strStarts.has(fp.strStart)) note('Die Tagesstatistik dieses Exports beginnt an einem anderen Tag als bisher ({d:date}) – vermutlich wurden die Gerätedaten zurückgesetzt oder der Datenträger gewechselt.', { d: fp.strStart });
     if (R.days.extended.length) note('{n} Tag(e) waren beim früheren Export noch nicht abgeschlossen und werden vervollständigt.', { n: R.days.extended.length });
     if (R.sessions.extended.length) note('{n} Session(s) werden durch vollständigere Daten ersetzt (alte Fassung bleibt erhalten).', { n: R.sessions.extended.length });
     if (R.days.older.length + R.sessions.older.length) note('{n} Einträge sind im Archiv bereits vollständiger vorhanden und bleiben unverändert.', { n: R.days.older.length + R.sessions.older.length });

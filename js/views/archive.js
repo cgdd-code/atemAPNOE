@@ -29,7 +29,7 @@
     }
     if (!S.enabled) {
       host.append(
-        U.el('p', {}, t('Das Archiv bewahrt Ihre Daten dauerhaft in diesem Browser auf – je Gerät getrennt. Jeder neue Export von der SD-Karte ergänzt es; auch Nächte, die das Gerät längst gelöscht hat, bleiben erhalten.')),
+        U.el('p', {}, t('Das Archiv bewahrt Ihre Daten dauerhaft in diesem Browser auf – je Gerät getrennt. Jeder neue Export der Gerätedaten ergänzt es; auch Nächte, die das Gerät längst gelöscht hat, bleiben erhalten.')),
         U.el('p', { class: 'notice info' }, /\bElectron\//.test(g.navigator.userAgent)
           ? t('Gesundheitsdaten: Das Archiv liegt unverschlüsselt im Anwendungsprofil auf diesem Rechner. Wer Zugang zu Ihrem Benutzerkonto hat, kann es lesen. Es wird nichts übertragen.')
           : t('Gesundheitsdaten: Das Archiv liegt unverschlüsselt im Profil dieses Browsers auf diesem Rechner. Wer Zugang zu Ihrem Benutzerkonto hat, kann es lesen. Im Chrome teilen sich alle lokal geöffneten Seiten diesen Speicher. Es wird nichts übertragen.')),
@@ -40,7 +40,7 @@
     const est = await A.getStore().estimate();
     host.append(U.el('p', { class: 'hint' }, t('{n} Gerät(e) · belegt: {u}', { n: list.length, u: fmtBytes(est.usage) }),
       est.quota ? ` · ${t('verfügbar: {q}', { q: fmtBytes(est.quota) })}` : ''));
-    if (!list.length) host.append(U.el('p', {}, t('Noch keine Geräte archiviert. Wählen Sie einen Ordner der SD-Karte – nach der Prüfung können Sie ihn ins Archiv übernehmen.')));
+    if (!list.length) host.append(U.el('p', {}, t('Noch keine Geräte archiviert. Wählen Sie einen Exportordner – nach der Prüfung können Sie ihn ins Archiv übernehmen.')));
     const show = RM.state.get().showPII;
     for (const m of list) {
       const card = U.el('div', { class: 'machine-card' });

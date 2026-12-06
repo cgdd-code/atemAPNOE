@@ -25,7 +25,7 @@
     <div class="header-group">
       <button class="btn primary" type="button" id="btn-folder">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 7h6l2 2h10v10H3z"/></svg>
-        <span data-i18n>SD-Karte / Ordner auswählen</span>
+        <span data-i18n>Exportordner auswählen</span>
       </button>
       <button class="btn" type="button" id="btn-files" title="Einzelne Dateien auswählen" data-i18n-attr="title"><span data-i18n>Dateien …</span></button>
       <input type="file" id="in-folder" webkitdirectory directory multiple hidden>
@@ -80,10 +80,10 @@
       <div class="empty-state" id="empty-state">
         <div class="dropzone" id="dropzone">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 16V4m0 0-4 4m4-4 4 4M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
-          <h1 data-i18n>ResMed-USB-Ordner hierher ziehen oder auswählen</h1>
-          <p data-i18n>Ziehen Sie den kompletten Ordner der SD-Karte (mit STR.edf, DATALOG, SETTINGS …) in dieses Fenster. Sie können auch einzelne Dateien wählen.</p>
+          <h1 data-i18n>Exportordner des ResMed-Geräts hierher ziehen oder auswählen</h1>
+          <p data-i18n>Ziehen Sie den kompletten Exportordner (mit STR.edf, DATALOG, SETTINGS … – vom USB-Stick oder von der SD-Karte des Geräts) in dieses Fenster. Sie können auch einzelne Dateien wählen.</p>
           <div class="actions">
-            <button class="btn primary" type="button" id="btn-folder-2"><span data-i18n>SD-Karte / Ordner auswählen</span></button>
+            <button class="btn primary" type="button" id="btn-folder-2"><span data-i18n>Exportordner auswählen</span></button>
             <button class="btn" type="button" id="btn-files-2"><span data-i18n>Einzelne Dateien …</span></button>
           </div>
           <div class="privacy-note">
@@ -94,8 +94,8 @@
         <div class="help-list">
           <p><strong data-i18n>So geht's:</strong></p>
           <ol>
-            <li data-i18n>SD-Karte des Geräts (z. B. ResMed Stellar) einlegen oder eine Kopie des Ordners bereithalten.</li>
-            <li data-i18n>Den Ordner hierher ziehen oder über „SD-Karte / Ordner auswählen“ öffnen.</li>
+            <li data-i18n>Gerätedaten exportieren (je nach Gerät auf einen USB-Stick oder eine SD-Karte) und den Exportordner bereithalten – am besten als Kopie auf dem Rechner.</li>
+            <li data-i18n>Den Ordner hierher ziehen oder über „Exportordner auswählen“ öffnen.</li>
             <li data-i18n>Im Kalender eine Nacht wählen. Kurven zoomen Sie per Ziehen oder Mausrad.</li>
           </ol>
           <p class="hint"><span data-i18n>Ohne eigene Daten ausprobieren: den mitgelieferten Ordner „demo-data“ wählen (künstliche Beispieldaten).</span>
@@ -163,7 +163,7 @@
   <dialog id="about-dialog" aria-labelledby="about-title">
     <form method="dialog">
       <h2 id="about-title"><span data-app-version></span></h2>
-      <p data-i18n>Offline-Analyse und Visualisierung von ResMed-SD-Karten-Exporten im Browser. Alle Daten bleiben auf diesem Rechner.</p>
+      <p data-i18n>Offline-Analyse und Visualisierung exportierter ResMed-Gerätedaten (USB-Stick oder SD-Karte) im Browser. Alle Daten bleiben auf diesem Rechner.</p>
       <dl class="kv">
         <dt data-i18n>Repository</dt><dd><a data-app-repo href="#" target="_blank" rel="noopener"></a></dd>
         <dt data-i18n>Lizenz</dt><dd><span data-i18n>The Unlicense (gemeinfrei)</span> · <span data-i18n>Bibliotheken: uPlot, jsPDF (MIT)</span></dd>

@@ -8,7 +8,7 @@
   (RM.i18nDicts = RM.i18nDicts || {}).en = {
     /* ------------------------------------------------------------ Kopfzeile, Leerzustand, Dialoge */
     'Zum Inhalt springen': 'Skip to content',
-    'SD-Karte / Ordner auswählen': 'Select SD card / folder',
+    'Exportordner auswählen': 'Select export folder',
     'Dateien …': 'Files …',
     'Einzelne Dateien auswählen': 'Select individual files',
     'Einzelne Dateien …': 'Individual files …',
@@ -37,16 +37,16 @@
     'Dunkles Design einschalten': 'Switch to dark theme',
     'Helles Design einschalten': 'Switch to light theme',
     'Kalender, Nacht und Anzeigeoptionen': 'Calendar, night and display options',
-    'ResMed-USB-Ordner hierher ziehen oder auswählen': 'Drop the ResMed SD card folder here or select it',
-    'Ziehen Sie den kompletten Ordner der SD-Karte (mit STR.edf, DATALOG, SETTINGS …) in dieses Fenster. Sie können auch einzelne Dateien wählen.':
-      'Drag the complete SD card folder (containing STR.edf, DATALOG, SETTINGS …) into this window. You can also select individual files.',
+    'Exportordner des ResMed-Geräts hierher ziehen oder auswählen': 'Drop the export folder of your ResMed device here or select it',
+    'Ziehen Sie den kompletten Exportordner (mit STR.edf, DATALOG, SETTINGS … – vom USB-Stick oder von der SD-Karte des Geräts) in dieses Fenster. Sie können auch einzelne Dateien wählen.':
+      'Drag the complete export folder (containing STR.edf, DATALOG, SETTINGS … – from the device’s USB stick or SD card) into this window. You can also select individual files.',
     'Ihre Daten verlassen diesen Rechner nicht. Die Auswertung läuft vollständig im Browser.':
       'Your data never leaves this computer. All analysis runs entirely in your browser.',
     "So geht's:": 'How it works:',
-    'SD-Karte des Geräts (z. B. ResMed Stellar) einlegen oder eine Kopie des Ordners bereithalten.':
-      'Insert the device SD card (e.g. ResMed Stellar) or have a copy of its folder ready.',
-    'Den Ordner hierher ziehen oder über „SD-Karte / Ordner auswählen“ öffnen.':
-      'Drag the folder here or open it via “Select SD card / folder”.',
+    'Gerätedaten exportieren (je nach Gerät auf einen USB-Stick oder eine SD-Karte) und den Exportordner bereithalten – am besten als Kopie auf dem Rechner.':
+      'Export the device data (to a USB stick or an SD card, depending on the device) and have the export folder ready – ideally as a copy on your computer.',
+    'Den Ordner hierher ziehen oder über „Exportordner auswählen“ öffnen.':
+      'Drag the folder here or open it via “Select export folder”.',
     'Im Kalender eine Nacht wählen. Kurven zoomen Sie per Ziehen oder Mausrad.':
       'Pick a night in the calendar. Zoom the charts by dragging or with the mouse wheel.',
     'Ohne eigene Daten ausprobieren: den mitgelieferten Ordner „demo-data“ wählen (künstliche Beispieldaten).':
@@ -69,8 +69,8 @@
       'Exports contain health data. Only share them with people you want to entrust with this data.',
     'Abbrechen': 'Cancel',
     'Exportieren': 'Export',
-    'Offline-Analyse und Visualisierung von ResMed-SD-Karten-Exporten im Browser. Alle Daten bleiben auf diesem Rechner.':
-      'Offline analysis and visualisation of ResMed SD card exports in the browser. All data stays on this computer.',
+    'Offline-Analyse und Visualisierung exportierter ResMed-Gerätedaten (USB-Stick oder SD-Karte) im Browser. Alle Daten bleiben auf diesem Rechner.':
+      'Offline analysis and visualisation of exported ResMed device data (USB stick or SD card) in the browser. All data stays on this computer.',
     'Repository': 'Repository',
     'Lizenz': 'License',
     'The Unlicense (gemeinfrei)': 'The Unlicense (public domain)',
@@ -93,8 +93,8 @@
     'Einstellungen': 'Settings',
     'Fehlerprotokoll': 'Error log',
     'Session {id}': 'Session {id}',
-    'In der Auswahl wurden keine auswertbaren ResMed-Daten gefunden (STR.edf oder DATALOG-Sessions). Bitte den kompletten Ordner der SD-Karte wählen.':
-      'No usable ResMed data (STR.edf or DATALOG sessions) was found in the selection. Please select the complete SD card folder.',
+    'In der Auswahl wurden keine auswertbaren ResMed-Daten gefunden (STR.edf oder DATALOG-Sessions). Bitte den kompletten Exportordner des Geräts wählen.':
+      'No usable ResMed data (STR.edf or DATALOG sessions) was found in the selection. Please select the complete export folder of the device.',
     'Fertig: {s} Sessions, {d} Tage in {ms} ms': 'Done: {s} sessions, {d} days in {ms} ms',
     '{n} Fehler (siehe Daten-Tabelle → Datenprüfung)': '{n} errors (see Data table → Data check)',
     'Import fehlgeschlagen: {m}': 'Import failed: {m}',
@@ -509,13 +509,13 @@
     'Geräte-Archiv': 'Device archive',
     'Geräte-Archiv verwalten': 'Manage device archive',
     'Dieser Browser stellt für lokal geöffnete Seiten (file://) keinen dauerhaften Speicher bereit. Daten lassen sich nur ansehen; nutzen Sie für ein Archiv Chrome, Edge oder Firefox.': 'This browser provides no persistent storage for locally opened pages (file://). Data can only be viewed; use Chrome, Edge or Firefox for an archive.',
-    'Das Archiv bewahrt Ihre Daten dauerhaft in diesem Browser auf – je Gerät getrennt. Jeder neue Export von der SD-Karte ergänzt es; auch Nächte, die das Gerät längst gelöscht hat, bleiben erhalten.': 'The archive keeps your data permanently in this browser – separately for each device. Every new export from the SD card adds to it; nights the device has long since deleted are kept.',
+    'Das Archiv bewahrt Ihre Daten dauerhaft in diesem Browser auf – je Gerät getrennt. Jeder neue Export der Gerätedaten ergänzt es; auch Nächte, die das Gerät längst gelöscht hat, bleiben erhalten.': 'The archive keeps your data permanently in this browser – separately for each device. Every new export of the device data adds to it; nights the device has long since deleted are kept.',
     'Gesundheitsdaten: Das Archiv liegt unverschlüsselt im Profil dieses Browsers auf diesem Rechner. Wer Zugang zu Ihrem Benutzerkonto hat, kann es lesen. Im Chrome teilen sich alle lokal geöffneten Seiten diesen Speicher. Es wird nichts übertragen.': 'Health data: the archive is stored unencrypted in this browser profile on this computer. Anyone with access to your user account can read it. In Chrome, all locally opened pages share this storage. Nothing is transmitted.',
     'Gesundheitsdaten: Das Archiv liegt unverschlüsselt im Anwendungsprofil auf diesem Rechner. Wer Zugang zu Ihrem Benutzerkonto hat, kann es lesen. Es wird nichts übertragen.': 'Health data: the archive is stored unencrypted in the profile of this application on this computer. Anyone with access to your user account can read it. Nothing is transmitted.',
     'Archiv aktivieren': 'Enable archive',
     '{n} Gerät(e) · belegt: {u}': '{n} device(s) · used: {u}',
     'verfügbar: {q}': 'available: {q}',
-    'Noch keine Geräte archiviert. Wählen Sie einen Ordner der SD-Karte – nach der Prüfung können Sie ihn ins Archiv übernehmen.': 'No devices archived yet. Select an SD card folder – after the check you can save it to the archive.',
+    'Noch keine Geräte archiviert. Wählen Sie einen Exportordner – nach der Prüfung können Sie ihn ins Archiv übernehmen.': 'No devices archived yet. Select an export folder – after the check you can save it to the archive.',
     'SN': 'SN',
     'Nächte mit Detaildaten': 'Nights with detailed data',
     'Importe': 'Imports',
@@ -575,9 +575,9 @@
     '{n} beschädigte Datei(en) werden nicht archiviert.': '{n} damaged file(s) will not be archived.',
     'Neues Gerät: Für dieses Gerät wird ein eigenes Archiv angelegt.': 'New device: a separate archive will be created for this device.',
     'Der Export überschneidet sich nicht mit dem Archiv (Lücke: {n} Tage). Dass er zum selben Datenbestand gehört, lässt sich nur über die Seriennummer belegen.': 'The export does not overlap with the archive (gap: {n} days). That it belongs to the same data can only be established from the serial number.',
-    '{n} Einstellungsänderung(en) aus dem Archiv fehlen im Einstellungsprotokoll dieses Exports (Karte zurückgesetzt oder fremde Karte?).': '{n} settings change(s) from the archive are missing from the settings log of this export (card reset or a different card?).',
+    '{n} Einstellungsänderung(en) aus dem Archiv fehlen im Einstellungsprotokoll dieses Exports (Gerätedaten zurückgesetzt oder Export eines anderen Geräts?).': '{n} settings change(s) from the archive are missing from the settings log of this export (device data reset or an export from another device?).',
     '{n} neue Uhrumstellung(en) im Export.': '{n} new clock change(s) in the export.',
-    'Die Tagesstatistik dieses Exports beginnt an einem anderen Tag als bisher ({d:date}) – vermutlich wurde die Karte formatiert oder gewechselt.': 'The daily statistics of this export start on a different day than before ({d:date}) – the card was probably formatted or replaced.',
+    'Die Tagesstatistik dieses Exports beginnt an einem anderen Tag als bisher ({d:date}) – vermutlich wurden die Gerätedaten zurückgesetzt oder der Datenträger gewechselt.': 'The daily statistics of this export start on a different day than before ({d:date}) – the device data was probably reset or the storage medium replaced.',
     '{n} Tag(e) waren beim früheren Export noch nicht abgeschlossen und werden vervollständigt.': '{n} day(s) were still in progress in the earlier export and will be completed.',
     '{n} Session(s) werden durch vollständigere Daten ersetzt (alte Fassung bleibt erhalten).': '{n} session(s) will be replaced by more complete data (the old version is kept).',
     '{n} Einträge sind im Archiv bereits vollständiger vorhanden und bleiben unverändert.': '{n} entries are already more complete in the archive and remain unchanged.',

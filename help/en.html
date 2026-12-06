@@ -23,7 +23,7 @@
   <strong>Contents</strong>
   <ol>
     <li><a href="#about">What is atemAPNOE?</a></li>
-    <li><a href="#sd-card">Getting the data off the SD card</a></li>
+    <li><a href="#export">Exporting the device data</a></li>
     <li><a href="#import">Import</a></li>
     <li><a href="#archive">Device archive and incremental import</a></li>
     <li><a href="#interface">The interface at a glance</a></li>
@@ -43,7 +43,7 @@
 
 <main class="help-main">
 <h1>User guide</h1>
-<p>atemAPNOE reads the data a ResMed ventilator writes to its SD card and shows it in your browser as charts, statistics and tables. The program runs entirely offline: there is no server, no account and no network connection.</p>
+<p>atemAPNOE reads the data a ResMed ventilator exports – to a USB stick (e.g. Stellar 150) or an SD card (e.g. AirSense), depending on the device – and shows it in your browser as charts, statistics and tables. The program runs entirely offline: there is no server, no account and no network connection.</p>
 
 <div class="notice warn">
   <p><strong>Please read first – vibecoding notice</strong></p>
@@ -65,28 +65,28 @@
 </ul>
 <p><strong>Limitations:</strong> the Stellar 150 does not classify apnoeas as obstructive or central, so atemAPNOE shows them as “apnoea (unclassified)”. Without an oximeter there are no SpO₂/pulse values. Detailed charts exist only for nights the device kept in its <code>DATALOG</code> folder; for all other days only daily summary values are available.</p>
 
-<h2 id="sd-card">2. Getting the data off the SD card</h2>
+<h2 id="export">2. Exporting the device data</h2>
 <ol>
-  <li>Remove the SD card from the device (ideally while it is switched off or not delivering therapy).</li>
-  <li>Insert it into your computer. The safest approach is to <strong>copy</strong> the whole card into a folder on your computer first and work with the copy.</li>
-  <li>Do not write to or delete anything on the card – the device expects its file structure.</li>
-  <li>Put the card back into the device afterwards.</li>
+  <li>Export the data as described in your device’s manual: the Stellar 150 exports to a USB stick; on devices with an SD card, take the card out (ideally while the device is switched off or not delivering therapy).</li>
+  <li>Insert the export medium (USB stick or SD card) into your computer. The safest approach is to <strong>copy</strong> its whole content into a folder on your computer first and work with the copy.</li>
+  <li>Do not change or delete anything on the export medium – especially an SD card that goes back into the device must keep its file structure.</li>
+  <li>Put an SD card back into the device afterwards.</li>
 </ol>
-<p>A typical card folder contains <code>STR.edf</code>, <code>Identification.tgt</code>, the folders <code>DATALOG</code> and <code>SETTINGS</code> and usually <code>ERRORLOG</code>. atemAPNOE never changes these files; it only reads them.</p>
+<p>A typical export folder contains <code>STR.edf</code>, <code>Identification.tgt</code>, the folders <code>DATALOG</code> and <code>SETTINGS</code> and usually <code>ERRORLOG</code>. atemAPNOE never changes these files; it only reads them.</p>
 
 <h2 id="import">3. Import</h2>
 <ol>
   <li>Open <code>index.html</code> by double-clicking it. Current versions of Chrome, Edge, Firefox and Safari are supported. Without downloading anything, you can also use it straight from the website <a href="https://cgdd-code.github.io/atemAPNOE/app/">cgdd-code.github.io/atemAPNOE/app/</a>; your data is still read on your computer only.</li>
-  <li>Choose <strong>“Select SD card / folder”</strong> and pick the card folder, <em>or</em> simply drag the folder into the browser window.</li>
+  <li>Choose <strong>“Select export folder”</strong> and pick the export folder, <em>or</em> simply drag the folder into the browser window.</li>
   <li><strong>“Files …”</strong> lets you load individual files (e.g. only <code>STR.edf</code>).</li>
 </ol>
 <p>Your browser may ask whether the page may “upload” the folder. That is the browser's standard wording – the files are <strong>only read locally</strong> and are not sent anywhere.</p>
 <p><strong>Try it without your own data:</strong> select the bundled <code>demo-data</code> folder. It contains 60 days of <em>synthetic</em> (invented) data with four detailed nights.</p>
 <figure><img src="../docs/screenshots/en/01-start.png" alt="Start page with drop zone, folder buttons and privacy notice" loading="lazy"><figcaption>Start page: drop or select the folder.</figcaption></figure>
-<p>After reading, the app jumps to the last night. A large card can take a few seconds; progress is shown at the bottom. Without the archive all data is held in memory only – after closing or reloading the page you need to import again. With the <a href="#archive">device archive</a> it is kept permanently.</p>
+<p>After reading, the app jumps to the last night. A large export can take a few seconds; progress is shown at the bottom. Without the archive all data is held in memory only – after closing or reloading the page you need to import again. With the <a href="#archive">device archive</a> it is kept permanently.</p>
 
 <h2 id="archive">4. Device archive and incremental import</h2>
-<p>The device keeps detailed data (<code>DATALOG</code>) only for a limited time – older nights disappear from the card. The <strong>device archive</strong> keeps all imported data permanently in this browser: detailed data <em>and</em> daily values for the long-term statistics. Every new export from the SD card <strong>extends</strong> the archive; what is already there is kept.</p>
+<p>The device keeps detailed data (<code>DATALOG</code>) only for a limited time – older nights disappear from the device and therefore from later exports. The <strong>device archive</strong> keeps all imported data permanently in this browser: detailed data <em>and</em> daily values for the long-term statistics. Every new export of the device data <strong>extends</strong> the archive; what is already there is kept.</p>
 <h3>Why per device?</h3>
 <p>Each device gets its own archive, identified by serial number, product and model (<code>Identification.tgt</code>). Daily values, settings, event logs and clock time (the device knows no time zone) always belong to exactly one device – mixing them would distort statistics and logs. If you change devices, you will have two archives.</p>
 <h3>Enabling the archive</h3>
@@ -99,7 +99,7 @@
   <li><strong>New device?</strong> After confirmation a separate archive is created; you can choose its name.</li>
   <li><strong>Does the export fit?</strong> Every day and every session is compared with the archive: <em>new</em>, <em>identical (confirmed)</em>, <em>completed</em> (e.g. a day still in progress at the earlier export, or a session that was incomplete then), <em>more complete in archive</em> (older export – nothing is overwritten) or <em>conflict</em>. At least one identical day or session proves that the export really continues the archive.</li>
   <li><strong>Gap?</strong> If export and archive do not overlap, the report shows the gap in days and asks for confirmation.</li>
-  <li><strong>Notes</strong> appear for, among others, missing entries in the settings log (card reset?), new clock changes or a different start of the daily statistics (card formatted or replaced).</li>
+  <li><strong>Notes</strong> appear for, among others, missing entries in the settings log (device data reset?), new clock changes or a different start of the daily statistics (device data reset or storage medium replaced).</li>
   <li><strong>Already contained:</strong> an export whose files are all in the archive already is recognised; you can open the archive directly.</li>
 </ul>
 <figure><img src="../docs/screenshots/en/15-archive-preview.png" alt="Check import dialog: the export unambiguously extends the archive, with counts of new, confirmed and completed days and sessions" loading="lazy"><figcaption>A newer export extends the archive: 39 days confirmed, 1 day completed, 20 days and 5 sessions new.</figcaption></figure>
@@ -108,7 +108,7 @@
 <p>If a day or session differs from the archive for no explainable reason (different content under the same key), the import is held. You decide per entry or for all: <strong>“Keep archive”</strong> or <strong>“Use new version”</strong>. Both versions are stored; the decision can be changed later.</p>
 <figure><img src="../docs/screenshots/en/16-archive-conflict.png" alt="Check import dialog with a conflict in the AHI of one day and the choice keep archive or use new version" loading="lazy"><figcaption>Conflict: the AHI of one day differs – you decide which version applies.</figcaption></figure>
 <h3>Opening the archive and import history</h3>
-<p>“Open” shows all data of the device merged – like a single, complete SD card. The <strong>Archive</strong> button in the header is then highlighted. In the data table, the <strong>“Archive / imports”</strong> section lists all imports with their check result and the conflicts with a toggle. The “Days” and “Sessions” tables get a <strong>Source</strong> column (import number).</p>
+<p>“Open” shows all data of the device merged – like a single, complete export. The <strong>Archive</strong> button in the header is then highlighted. In the data table, the <strong>“Archive / imports”</strong> section lists all imports with their check result and the conflicts with a toggle. The “Days” and “Sessions” tables get a <strong>Source</strong> column (import number).</p>
 <figure><img src="../docs/screenshots/en/17-archive-imports.png" alt="Data table, archive and imports section, with three imports and one decided conflict" loading="lazy"><figcaption>Import history and decisions.</figcaption></figure>
 <h3>Backup file</h3>
 <p>Browser storage is lost when you clear browser data, switch profiles or reinstall the computer. So save a <strong>backup</strong> regularly (<code>.atemapnoe</code>, one per device). It is an ordinary ZIP file with the unmodified original files and a description (<code>manifest.json</code>) and can be opened with any unzip tool. A reminder appears when data has been added since the last backup.</p>
@@ -225,7 +225,7 @@
   <li>The <a href="#archive">device archive</a> is <strong>opt-in</strong>. It is stored <strong>unencrypted</strong> in this browser profile (IndexedDB) on this computer; anyone with access to your user account can read it. Chrome shares this storage between all locally opened pages (<code>file://</code>). Backup files contain all health data and the serial number. Delete an archive via “Archive” → “Delete”; the browser settings (“clear site data”) remove everything at once.</li>
   <li><strong>Serial number</strong> and <strong>diagnosis/body height</strong> are masked by default. “Sensitive data” shows them temporarily.</li>
   <li>Exports, printouts and screenshots contain health data. Think about who receives them, and avoid sending them by unencrypted e-mail.</li>
-  <li>The original SD card also contains the serial number and, depending on the device, diagnosis and body height.</li>
+  <li>The original export (USB stick or SD card) also contains the serial number and, depending on the device, diagnosis and body height.</li>
 </ul>
 
 <h2 id="accessibility">12. Keyboard and accessibility</h2>
@@ -271,21 +271,21 @@
   <dt><strong>No charts are shown.</strong></dt>
   <dd>There is no detailed data for this day in the <code>DATALOG</code> folder. The device keeps it only for a limited time. Days with detailed data have a dot in the calendar.</dd>
   <dt><strong>I cannot drag the folder in.</strong></dt>
-  <dd>Some browsers do not allow dropping folders on <code>file://</code> pages. Use “Select SD card / folder” instead.</dd>
+  <dd>Some browsers do not allow dropping folders on <code>file://</code> pages. Use “Select export folder” instead.</dd>
   <dt><strong>The desktop app will not open; macOS or Windows shows a warning.</strong></dt>
   <dd>Expected behaviour for unsigned programs, see <a href="#desktop">Desktop app</a>: on macOS 15 and later via System Settings → Privacy &amp; Security → “Open Anyway” (earlier versions via right-click → “Open”), on Windows via “More info” → “Run anyway”. Confirm this only for files you downloaded or built yourself.</dd>
   <dt><strong>My device is not a Stellar 150.</strong></dt>
   <dd>Other ResMed devices use similar formats but are untested. Check results critically, e.g. against the device display or OSCAR. The data check shows warnings about unknown files or values.</dd>
   <dt><strong>The AHI differs from the device.</strong></dt>
-  <dd>atemAPNOE shows the device value. If the re-computation from events differs, the self-test says so – often because sessions cross the noon boundary or are incomplete on the card.</dd>
+  <dd>atemAPNOE shows the device value. If the re-computation from events differs, the self-test says so – often because sessions cross the noon boundary or are incomplete in the export.</dd>
   <dt><strong>Times are shifted.</strong></dt>
   <dd>The device stores no time zone. If the device clock was changed, this appears in the settings history.</dd>
   <dt><strong>My data is gone after reloading.</strong></dt>
   <dd>Without the archive this is on purpose – for privacy, nothing is stored permanently. Enable the <a href="#archive">device archive</a> if you want to keep the data.</dd>
   <dt><strong>The import reports a conflict.</strong></dt>
-  <dd>A day or session in the export has different content than in the archive – for example because files were modified or the card comes from another device. Check the source; if in doubt, “Keep archive”. The decision can be changed under Data table → “Archive / imports”.</dd>
+  <dd>A day or session in the export has different content than in the archive – for example because files were modified or the export comes from another device. Check the source; if in doubt, “Keep archive”. The decision can be changed under Data table → “Archive / imports”.</dd>
   <dt><strong>The archive is gone.</strong></dt>
-  <dd>Browser data cleared, a different browser profile or a private window? Restore the latest backup file, then import the current SD card.</dd>
+  <dd>Browser data cleared, a different browser profile or a private window? Restore the latest backup file, then import the current export.</dd>
   <dt><strong>I found a bug.</strong></dt>
   <dd>Please report it in the repository (see About). Do <strong>not attach real health data</strong>; describe the device, firmware and the message from the data check instead.</dd>
 </dl>

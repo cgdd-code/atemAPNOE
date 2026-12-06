@@ -2,7 +2,7 @@
 
 [English](README.md) · **Deutsch**
 
-Offline-Browser-App zur Auswertung und Visualisierung der SD-Karten-Daten von ResMed-Beatmungsgeräten – Tageskurven, Langzeit-Statistik, Datentabellen und Exporte (OSCAR-CSV, JSON, CSV, Markdown, PDF). Eine HTML-Datei, per Doppelklick geöffnet: kein Server, keine Installation, kein Konto, kein Netzwerk.
+Offline-Browser-App zur Auswertung und Visualisierung exportierter Daten von ResMed-Beatmungsgeräten (USB-Stick oder SD-Karte) – Tageskurven, Langzeit-Statistik, Datentabellen und Exporte (OSCAR-CSV, JSON, CSV, Markdown, PDF). Eine HTML-Datei, per Doppelklick geöffnet: kein Server, keine Installation, kein Konto, kein Netzwerk.
 
 **Webseite: [cgdd-code.github.io/atemAPNOE](https://cgdd-code.github.io/atemAPNOE/)** · **[App direkt im Browser öffnen](https://cgdd-code.github.io/atemAPNOE/app/)**
 
@@ -36,7 +36,7 @@ Version **0.3.0** · [Changelog](CHANGELOG.md) · [Benutzeranleitung (DE)](help/
 
 1. Repository herunterladen oder klonen.
 2. `index.html` doppelklicken (aktueller Chrome, Edge, Firefox oder Safari).
-3. **SD-Karte / Ordner auswählen** klicken und eine *Kopie* der SD-Karte des Geräts wählen – oder den Ordner ins Fenster ziehen.
+3. Gerätedaten exportieren (das Stellar 150 exportiert auf einen USB-Stick, andere Geräte schreiben auf eine SD-Karte), **Exportordner auswählen** klicken und eine *Kopie* des Exportordners wählen – oder den Ordner ins Fenster ziehen.
 4. Keine Daten zur Hand? Den mitgelieferten Ordner [`demo-data/`](demo-data) wählen: 60 Tage **synthetische** Daten mit vier Detailnächten.
 
 Die Sprache (Deutsch/Englisch) richtet sich nach dem Browser und lässt sich oben mit **DE | EN** umschalten. **Hilfe** öffnet die ausführliche Benutzeranleitung.
@@ -45,17 +45,17 @@ Die Sprache (Deutsch/Englisch) richtet sich nach dem Browser und lässt sich obe
 
 ### Import
 
-Den ganzen Kartenordner (mit Unterordnern) hineinziehen oder per Schaltfläche wählen; einzelne Dateien gehen auch. Alles wird lokal gelesen; was gefunden wurde, zeigt die Datenprüfung.
+Den ganzen Exportordner (mit Unterordnern) hineinziehen oder per Schaltfläche wählen; einzelne Dateien gehen auch. Alles wird lokal gelesen; was gefunden wurde, zeigt die Datenprüfung.
 
 ![Startseite](docs/screenshots/de/01-start.png)
 
 ### Geräte-Archiv (optional)
 
-Das Gerät hebt Detailnächte nur begrenzt auf. Mit dem **Geräte-Archiv** bewahrt atemAPNOE jeden Import dauerhaft in diesem Browser auf (IndexedDB) – ein Archiv je Gerät, erkannt an Seriennummer, Produkt und Modell. Jeder neuere Export von der Karte **ergänzt** das Archiv:
+Das Gerät hebt Detailnächte nur begrenzt auf. Mit dem **Geräte-Archiv** bewahrt atemAPNOE jeden Import dauerhaft in diesem Browser auf (IndexedDB) – ein Archiv je Gerät, erkannt an Seriennummer, Produkt und Modell. Jeder neuere Export der Gerätedaten **ergänzt** das Archiv:
 
-- Bevor etwas gespeichert wird, vergleicht ein **Prüfbericht** jeden Tag und jede Session mit dem Archiv: *neu*, *identisch (bestätigt)*, *vervollständigt* (ein Tag, der beim vorigen Export noch lief), *im Archiv vollständiger* (älterer Export – nichts wird überschrieben) oder *Widerspruch*. Mindestens ein identischer Tag oder eine identische Session belegt, dass der Export wirklich an das Archiv anschließt; eine Lücke, ein neues Gerät oder eine zurückgesetzte Karte muss bestätigt werden.
+- Bevor etwas gespeichert wird, vergleicht ein **Prüfbericht** jeden Tag und jede Session mit dem Archiv: *neu*, *identisch (bestätigt)*, *vervollständigt* (ein Tag, der beim vorigen Export noch lief), *im Archiv vollständiger* (älterer Export – nichts wird überschrieben) oder *Widerspruch*. Mindestens ein identischer Tag oder eine identische Session belegt, dass der Export wirklich an das Archiv anschließt; eine Lücke, ein neues Gerät oder zurückgesetzte Gerätedaten müssen bestätigt werden.
 - Widersprüchliche Seriennummern oder beschädigte Kerndateien **blockieren** den Import. Echte Widersprüche entscheiden Sie je Eintrag (Archiv behalten / neuen Stand verwenden); beide Fassungen bleiben gespeichert, die Entscheidung ist später änderbar.
-- Rohdateien werden unverändert und per SHA-256 dedupliziert gespeichert (gzip, wo es sich lohnt). Beim Öffnen werden alle Importe wie eine vollständige Karte zusammengeführt; die Daten-Tabelle zeigt den Importverlauf und die Quelle jedes Tages und jeder Session.
+- Rohdateien werden unverändert und per SHA-256 dedupliziert gespeichert (gzip, wo es sich lohnt). Beim Öffnen werden alle Importe wie ein vollständiger Export zusammengeführt; die Daten-Tabelle zeigt den Importverlauf und die Quelle jedes Tages und jeder Session.
 - **Sicherungsdatei** `.atemapnoe` je Gerät (gewöhnliches ZIP mit den Originaldateien und einem Manifest) – übersteht das Löschen der Browserdaten und erlaubt den Umzug auf einen anderen Rechner; die Wiederherstellung mischt mit derselben Prüfung ein.
 
 ![Prüfbericht: Der Export ergänzt das Archiv](docs/screenshots/de/15-archive-preview.png)
@@ -135,7 +135,7 @@ Zusätzlich zur Browser-Version gibt es dieselbe Anwendung als eigenständiges P
 
 ## Unterstützte Daten und Grenzen
 
-- Getestet mit: **nur ResMed Stellar 150** (Format `22_STELLAR_150V4`). Andere ResMed-Geräte nutzen verwandte Formate und funktionieren eventuell teilweise – ungetestet.
+- Getestet mit: **nur ResMed Stellar 150** (Format `22_STELLAR_150V4`). Andere ResMed-Geräte nutzen verwandte Formate und funktionieren eventuell teilweise – ungetestet. Das Stellar 150 exportiert seine Daten auf einen USB-Stick; andere ResMed-Geräte schreiben dieselbe Art Ordner auf eine SD-Karte.
 - Liest `STR.edf`, `SCH/SEV/AEV.edf`, `DATALOG/*/{BRF,BRP,EVE,BBB,SAD}.edf`, `Identification.tgt`, `SETTINGS/*.tgt` und `ERRORLOG/`. Siehe [docs/FORMAT.md](docs/FORMAT.md) und die vollständige [Formatreferenz](docs/RESMED_STELLAR150_FORMAT_REFERENCE.md) (beide englisch, auch unabhängig von atemAPNOE nutzbar).
 - Das Stellar 150 unterscheidet Apnoen nicht in obstruktiv/zentral; sie erscheinen als „Apnoe (nicht klassifiziert)“.
 - Detailkurven gibt es nur für Nächte, die noch in `DATALOG` liegen.
@@ -157,7 +157,7 @@ Reines HTML, CSS und JavaScript – kein Build-Schritt, kein Framework, keine Mo
 index.html            Einstieg (CSP, Skript-Reihenfolge)
 js/core/              Version, i18n, Hilfsfunktionen, State-Bus, Farbschema
 js/i18n/en.js         englisches Wörterbuch (der deutsche Text ist der Schlüssel)
-js/parser/            EDF/EDF+, .tgt, Fehlerprotokoll, Kartenmodell
+js/parser/            EDF/EDF+, .tgt, Fehlerprotokoll, Datenmodell des Exports
 js/analytics/         Statistik, Downsampling
 js/archive/           Geräte-Archiv: Prüfsummen, Vergleich, IndexedDB-/Speicher-Ablage, Sicherung (ZIP)
 js/views/             Tagesansicht, Langzeit, Tabelle, Seitenleiste, Diagramme, Archiv-Oberfläche
@@ -165,8 +165,8 @@ js/exporters/         OSCAR-CSV, JSON/CSV/Markdown, PDF
 electron/             Desktop-Hülle (Electron): atemapnoe://-Protokoll, Sandbox-Fenster
 .github/workflows/    Desktop-Builds (macOS universal, Windows-Setup), Artefakte ohne Release
 help/                 Benutzeranleitungen (de, en)
-demo-data/            synthetische Beispielkarte
-demo-data-parts/      synthetische Teil-Exporte für das Archiv (älter, anderes Gerät, verändert, Karte zurückgesetzt)
+demo-data/            synthetischer Beispielexport
+demo-data-parts/      synthetische Teil-Exporte für das Archiv (älter, anderes Gerät, verändert, Gerätedaten zurückgesetzt)
 tools/                Demodaten-Generator, Screenshots, Versionsprüfung
 tests/                Tests gegen die Demodaten
 ```
